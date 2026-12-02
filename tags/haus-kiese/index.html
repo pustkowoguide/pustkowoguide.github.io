@@ -186,7 +186,8 @@
     ['get-updates','badz-na-biezaco'],
     ['beneath-the-surface','pod-powierzchnia'],
     ['history-through-postcards','przeszlosc-z-pocztowek'],
-    ['untold-stories','nieopowiedziane-historie']
+    ['untold-stories','nieopowiedziane-historie'],
+    ['what-the-postcards-left-out','what-the-postcards-left-out']
   ];
   var isPL = (document.documentElement.lang || '').toLowerCase().indexOf('pl') === 0;
   var file = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index';
@@ -412,7 +413,8 @@ if(spots.length)show(spots[0].dataset.spot);
     ['get-updates','badz-na-biezaco'],
     ['beneath-the-surface','pod-powierzchnia'],
     ['history-through-postcards','przeszlosc-z-pocztowek'],
-    ['untold-stories','nieopowiedziane-historie']
+    ['untold-stories','nieopowiedziane-historie'],
+    ['what-the-postcards-left-out','what-the-postcards-left-out']
   ];
   var isPL = (document.documentElement.lang || '').toLowerCase().indexOf('pl') === 0;
   var file = location.pathname.split('/').pop().replace(/\.html$/, '');
@@ -1643,4 +1645,4 @@ roots.forEach(function(root){
   if(window.innerWidth<=736){ c.style.left=''; c.style.maxWidth=''; return; }
   var r=b.closest('p').getBoundingClientRect();
   c.style.left=(r.left+r.width/2)+'px'; c.style.maxWidth=Math.min(560,r.width-32)+'px';
-});</script></body></html>
+});</script><script>document.querySelectorAll('.post__tag strong').forEach(function(e){if(e.textContent.trim()=='Tagged in:')e.textContent='Powiązane hasła:';});</script></body></html>
