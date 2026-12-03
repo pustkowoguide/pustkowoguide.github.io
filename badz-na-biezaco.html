@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Bądź na bieżąco – nowe treści w przewodniku po Pustkowie</title><meta name="description" content="Otrzymuj krótkie powiadomienia o nowych artykułach, odnalezionych fotografiach i wersjach językowych przewodnika po Pustkowie. Bez newslettera i reklam."><meta name="generator" content="Publii Open-Source CMS for Static Site"><link rel="canonical" href="https://pustkowo.org/badz-na-biezaco.html"><link rel="alternate" type="application/atom+xml" href="https://pustkowo.org/feed.xml" title="Przewodnik po Pustkowie - RSS"><link rel="alternate" type="application/json" href="https://pustkowo.org/feed.json" title="Przewodnik po Pustkowie - JSON"><meta property="og:title" content="Bądź na bieżąco – nowe treści w przewodniku po Pustkowie"><meta property="og:image" content="https://pustkowo.org/media/website/pustkowo-social-pl-2.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="Przewodnik po śladach | Pomorze Zachodnie"><meta property="og:description" content="Otrzymuj krótkie powiadomienia o nowych artykułach, odnalezionych fotografiach i wersjach językowych przewodnika po Pustkowie. Bez newslettera i reklam."><meta property="og:url" content="https://pustkowo.org/badz-na-biezaco.html"><meta property="og:type" content="article"><link rel="shortcut icon" href="https://pustkowo.org/media/website/favicon.png" type="image/png"><link rel="preload" href="https://pustkowo.org/assets/dynamic/fonts/librefranklin/librefranklin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="https://pustkowo.org/assets/dynamic/fonts/librefranklin/librefranklin-italic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="https://pustkowo.org/assets/css/fontawesome-all.min.css?v&#x3D;85514f933f9e0b82460af63f1a403fa5"><link rel="stylesheet" href="https://pustkowo.org/assets/css/style.css?v&#x3D;b501fc5a328b77aea3cbc4323c16d0ef"><script type="application/ld+json">{"@context":"http://schema.org","@type":"Article","mainEntityOfPage":{"@type":"WebPage","@id":"https://pustkowo.org/badz-na-biezaco.html"},"headline":"Bądź na bieżąco","datePublished":"2026-11-08T15:16+01:00","dateModified":"2026-11-23T21:09+01:00","image":{"@type":"ImageObject","url":"https://pustkowo.org/media/website/pustkowo_logo_lichen_bottom.svg","height":340,"width":590},"description":"Otrzymuj krótkie powiadomienia o nowych artykułach, odnalezionych fotografiach i wersjach językowych przewodnika po Pustkowie. Bez newslettera i reklam.","author":{"@type":"Person","name":"Pustkowo Guide","url":"https://pustkowo.org/authors/ka/"},"publisher":{"@type":"Organization","name":"Pustkowo Guide","logo":{"@type":"ImageObject","url":"https://pustkowo.org/media/website/pustkowo_logo_lichen_bottom.svg","height":340,"width":590}}}</script><noscript><style>img[loading] {
                     opacity: 1;
-                }</style></noscript><script>(function () {
+                }</style></noscript><script>try{var t=+localStorage.getItem('pkIntroAt');if(t&&Date.now()-t<2592e6)sessionStorage.setItem('pkIntroSeen','1');}catch(e){}</script><script>(function () {
   var p = location.pathname;
   if (p !== '/' && p !== '/index.html') return;
   if (/[?&#]intro/.test(location.search + location.hash)) return;
@@ -1647,4 +1647,51 @@ roots.forEach(function(root){
   if(window.innerWidth<=736){ c.style.left=''; c.style.maxWidth=''; return; }
   var r=b.closest('p').getBoundingClientRect();
   c.style.left=(r.left+r.width/2)+'px'; c.style.maxWidth=Math.min(560,r.width-32)+'px';
-});</script><script>document.querySelectorAll('.post__tag strong').forEach(function(e){if(e.textContent.trim()=='Tagged in:')e.textContent='Powiązane hasła:';});</script></body></html>
+});</script><script>document.querySelectorAll('.post__tag strong').forEach(function(e){if(e.textContent.trim()=='Tagged in:')e.textContent='Powiązane hasła:';});</script><style>/* 4. bigger tap area for top links (looks the same) */
+.pk-top a{position:relative}
+.pk-top a::after{content:"";position:absolute;inset:-12px -6px}
+/* 2. phones: smaller logo block on article pages, so the title and first paragraph fit on the first screen */
+@media (max-width:736px){
+  html.pk-compact #header{padding:0 0 .55rem!important}
+  html.pk-compact #header .logo-image img{width:84px!important;margin-left:-12px!important}
+  html.pk-compact #pk-top{margin-bottom:0!important}
+  html.pk-compact article.post > header.main{margin-top:1.1rem!important}
+}
+/* 5. menu button fades smoothly */
+#sidebar .toggle{transition:left .5s ease,opacity .3s ease}</style><script>(function(){
+  var d=document, h=d.documentElement, home=/^\/(en\/|pl\/|de\/)?(index\.html)?$/.test(location.pathname);
+
+  /* 1. remember the homepage intro for 30 days (works with the line in Head) */
+  function keepIntro(){try{var t=+localStorage.getItem('pkIntroAt');
+    if(sessionStorage.getItem('pkIntroSeen')&&!(t&&Date.now()-t<2592e6))localStorage.setItem('pkIntroAt',Date.now());}catch(e){}}
+  keepIntro(); addEventListener('pagehide',keepIntro);
+  d.addEventListener('visibilitychange',function(){if(d.hidden)keepIntro();});
+
+  /* 2. compact header on phone article pages */
+  if(!home && d.querySelector('#header a.logo') && d.querySelector('article.post h1')) h.classList.add('pk-compact');
+
+  /* 5. on phones, hide the menu button after 2 s without scrolling while it sits over text */
+  var tg=d.querySelector('#sidebar .toggle'), sb=d.getElementById('sidebar'), tm;
+  if(tg){addEventListener('scroll',function(){clearTimeout(tm);tm=setTimeout(function(){
+    if(innerWidth<=736&&scrollY>=80&&sb&&sb.classList.contains('inactive'))tg.classList.add('scroll-hidden');},2000);},{passive:true});}
+
+  /* 3. load a character's video only when it is close to the screen */
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;
+      var v=e.target; io.unobserve(v); if(v.dataset.pkSrc){v.preload='auto';v.src=v.dataset.pkSrc;}});},{rootMargin:'600px 0px'});
+    d.querySelectorAll('.pk-character video').forEach(function(v){
+      var s=v.getAttribute('src'); if(!s)return;
+      if(v.getBoundingClientRect().top>innerHeight+600){v.dataset.pkSrc=s;v.removeAttribute('src');v.preload='none';v.load();}
+      io.observe(v);
+    });
+  }
+})();</script><style>.pk-replay{display:block;width:max-content;padding:.5rem .6rem;text-align:center;margin:.2rem auto 1.6rem;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:#A0521D;text-decoration:none;border:0}
+.pk-replay:hover{text-decoration:underline}
+.pk-replay span{font-size:.75em;margin-right:.4em}</style><script>(function(){
+  var d=document, h=d.documentElement, end=d.querySelector('.pk-home-end');
+  if(!/^\/(en\/|pl\/|de\/)?(index\.html)?$/.test(location.pathname) || !end) return;
+  var L={pl:'Zobacz intro',en:'Watch the intro',de:'Intro ansehen'}, lg=(h.lang||'pl').slice(0,2);
+  var r=d.createElement('a'); r.className='pk-replay'; r.href='?intro';
+  r.innerHTML='<span aria-hidden="true">&#9654;</span>'+(L[lg]||L.en);
+  end.parentNode.insertBefore(r,end.nextSibling);
+})();</script></body></html>
