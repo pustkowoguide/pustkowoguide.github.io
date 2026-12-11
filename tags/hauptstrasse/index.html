@@ -715,7 +715,7 @@ html.pk-lock,html.pk-lock body{overflow:hidden}</style><script>(function(){
 
   var v=box.querySelector('.pk-main'), lp=box.querySelector('.pk-loop'), snd=box.querySelector('.pk-sound'), sub=box.querySelector('.pk-sub');
   var muted=false, endShown=false, looping=false, prestarted=false, leaving=false;
-  try{ muted=sessionStorage.getItem('pkMuted')==='1'; }catch(e){}
+  try{ var pkS=localStorage.getItem('pkSnd'); muted=pkS?pkS==='0':sessionStorage.getItem('pkMuted')==='1'; }catch(e){}
   lp.muted=true; var pr=lp.play(); if(pr&&pr.catch) pr.catch(function(){});
 
   /* subtitle changes language slowly while the visitor chooses */
@@ -779,12 +779,13 @@ html.pk-lock,html.pk-lock body{overflow:hidden}</style><script>(function(){
     box.querySelector('.pk-next').innerHTML=T.next+' &nbsp;&#8595;';
     box.classList.remove('pk-waiting'); box.classList.add('pk-playing');
     setSound(); v.play();
+    try{ localStorage.setItem('pkSnd',muted?'0':'1'); }catch(e){}
     setTimeout(function(){ lp.pause(); try{ lp.currentTime=Math.max(0,(lp.duration||12.667)-1.0); }catch(e){} },1500);
   }
   box.querySelectorAll('.pk-langs button').forEach(function(b){
     b.addEventListener('click',function(){ choose(b.getAttribute('data-l')); });
   });
-  snd.addEventListener('click',function(){ muted=!muted; try{sessionStorage.setItem('pkMuted',muted?'1':'0');}catch(e){} setSound(); });
+  snd.addEventListener('click',function(){ muted=!muted; try{sessionStorage.setItem('pkMuted',muted?'1':'0');localStorage.setItem('pkSnd',muted?'0':'1');}catch(e){} setSound(); });
   box.querySelector('.pk-skip').addEventListener('click',leave);
   box.querySelector('.pk-next').addEventListener('click',leave);
   v.addEventListener('timeupdate',function(){
@@ -1273,7 +1274,13 @@ roots.forEach(function(root){
 })();</script><script>(function(){
   var pl=(document.documentElement.lang||'').indexOf('pl')===0;
   var L=pl?['Włącz dźwięk','Wyłącz dźwięk']:['Sound on','Sound off'];
-  var on=false; try{on=sessionStorage.getItem('pkSound')==='1';}catch(e){}
+  var on=false; try{var pkS=localStorage.getItem('pkSnd'); on=pkS?pkS==='1':sessionStorage.getItem('pkSound')==='1';}catch(e){}
+  /* remembered 'on': start now, or at the first tap if the browser blocks sound */
+  function pkOnTap(fn){
+    var evs=['click','touchend','keydown'];
+    function h(e){ if(e.target&&e.target.closest&&e.target.closest('.pk-snd,.pk-character')) return; evs.forEach(function(n){document.removeEventListener(n,h,true);}); fn(); }
+    evs.forEach(function(n){document.addEventListener(n,h,true);});
+  }
   var ctx=null, VOL=0.6;
   /* chapters without a strip: page file and its soundscape */
   var PAGE={
@@ -1352,7 +1359,7 @@ roots.forEach(function(root){
     function startAmb(){ if(on&&!atEnd) fadeAmb(VOL,3000); }
     b.addEventListener('click',function(){
       on=!on;
-      try{sessionStorage.setItem('pkSound',on?'1':'0');}catch(e){}
+      try{sessionStorage.setItem('pkSound',on?'1':'0');localStorage.setItem('pkSnd',on?'1':'0');}catch(e){}
       if(on){
         setup(); if(ctx&&ctx.state==='suspended') ctx.resume();
         if(!v||v.ended){ startAmb(); }
@@ -1381,10 +1388,15 @@ roots.forEach(function(root){
     if(on&&v){
       v.muted=false;
       var p=v.play();
-      if(p&&p.catch) p.catch(function(){ on=false; v.muted=true; label(); v.play().catch(function(){}); });
+      if(p&&p.catch) p.catch(function(){ v.muted=true; v.play().catch(function(){}); pkOnTap(function(){ if(!on) return; setup(); if(ctx&&ctx.state==='suspended') ctx.resume(); if(v.ended){ startAmb(); } else { v.muted=false; if(v.paused) v.play().catch(function(){}); } go(); }); });
       go();
     }
-    if(on&&!v){ on=false; }
+    if(on&&!v&&amb){
+      amb.volume=0;
+      var q=amb.play();
+      if(q&&q.then){ q.then(function(){ if(on) startAmb(); else amb.pause(); }).catch(function(){ pkOnTap(function(){ if(on){ amb.volume=0; startAmb(); } }); }); }
+      else startAmb();
+    }
     label();
   }
 
