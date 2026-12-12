@@ -1276,18 +1276,25 @@ roots.forEach(function(root){
   var L=pl?['Włącz dźwięk','Wyłącz dźwięk']:['Sound on','Sound off'];
   var on=false; try{var pkS=localStorage.getItem('pkSnd'); on=pkS?pkS==='1':sessionStorage.getItem('pkSound')==='1';}catch(e){}
   /* remembered 'on': start now, or at the first tap if the browser blocks sound */
-  function pkOnTap(fn){
-    var evs=['click','touchend','keydown'];
-    function h(e){ if(e.target&&e.target.closest&&e.target.closest('.pk-snd,.pk-character')) return; evs.forEach(function(n){document.removeEventListener(n,h,true);}); fn(); }
+  function pkOnTap(fn,ok){
+    var evs=['click','touchend','keydown','pointerup'], busy=false;
+    function off(){ evs.forEach(function(n){document.removeEventListener(n,h,true);}); }
+    function h(e){
+      if(busy||(e.target&&e.target.closest&&e.target.closest('.pk-snd,.pk-character'))) return;
+      busy=true; fn();
+      setTimeout(function(){ busy=false; if(!ok||ok()) off(); },600);
+    }
     evs.forEach(function(n){document.addEventListener(n,h,true);});
+    return off;
   }
   var ctx=null, VOL=0.6, ctxTap=false;
   function pkCtx(tap){
     try{ ctx=ctx||new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; }
     if(tap) ctxTap=true;
-    if(ctx.state!=='running'&&ctx.resume){ var r=ctx.resume(); if(r&&r.catch) r.catch(function(){}); }
+    if(ctx.state!=='running'&&ctx.resume){ var r=ctx.resume(); if(r&&r.then) r.then(pkRelink,function(){}); }
     return ctx;
   }
+  var pkLoops=[]; function pkRelink(){ pkLoops.forEach(function(l){ l.apply(); }); }
   document.addEventListener('visibilitychange',function(){ if(!document.hidden&&ctx&&ctxTap&&ctx.state!=='running'&&ctx.resume) ctx.resume().catch(function(){}); });
   /* chapters without a strip: page file and its soundscape */
   var PAGE={
@@ -1317,7 +1324,7 @@ roots.forEach(function(root){
 
   /* seamless loop: two players, the end blends into the start */
   function PkLoop(src){
-    var me=this; me.a=[new Audio(src),new Audio(src)]; me.i=0; me.v=0; me.g=[1,0]; me.paused=true; me.xf=null;
+    var me=this; pkLoops.push(me); me.a=[new Audio(src),new Audio(src)]; me.i=0; me.v=0; me.g=[1,0]; me.paused=true; me.xf=null;
     me.a.forEach(function(el,n){
       el.preload='none'; el.volume=0;
       el.addEventListener('timeupdate',function(){ me.chk(n); });
@@ -1325,7 +1332,7 @@ roots.forEach(function(root){
     });
   }
   PkLoop.prototype.link=function(){
-    if(this.gn||!ctx||!(ctxTap||ctx.state==='running')) return;
+    if(this.gn||!ctx||ctx.state!=='running') return;
     try{
       var gn=[];
       for(var k=0;k<2;k++){ var src=ctx.createMediaElementSource(this.a[k]), g=ctx.createGain(); g.gain.value=0; src.connect(g); g.connect(ctx.destination); gn.push(g); this.a[k].volume=1; }
@@ -1343,7 +1350,7 @@ roots.forEach(function(root){
   PkLoop.prototype.play=function(){
     this.paused=false; this.a[1-this.i].preload='auto'; this.apply();
     var p=this.a[this.i].play(), o=this.a[1-this.i];
-    if(this.gn&&!this.unl&&!this.xf){ this.unl=true; o.play().then(function(){ o.pause(); o.currentTime=0; }).catch(function(){}); }
+    if(ctxTap&&!this.unl&&!this.xf){ this.unl=true; o.muted=true; o.play().then(function(){ o.pause(); o.currentTime=0; o.muted=false; }).catch(function(){ o.muted=false; }); }
     if(this.xf) this.a[1-this.i].play().catch(function(){});
     var me=this; if(p&&p.catch) p.catch(function(){ me.paused=true; });
     return p;
@@ -1373,7 +1380,7 @@ roots.forEach(function(root){
     var b=document.createElement('button');
     b.type='button'; b.className='pk-snd'; b.innerHTML=SVG;
     holder.appendChild(b);
-    var arcs=b.querySelectorAll('.pk-arcs path'), an=null, buf=null, t=0, run=false, lv=0, fadeT=null, atEnd=false;
+    var waiting=false, arcs=b.querySelectorAll('.pk-arcs path'), an=null, buf=null, t=0, run=false, lv=0, fadeT=null, atEnd=false;
     function label(){b.setAttribute('aria-label',on?L[1]:L[0]);b.setAttribute('aria-pressed',on?'true':'false');b.classList.toggle('is-on',on);}
     function setup(){
       if(an||!v) return;
@@ -1387,13 +1394,22 @@ roots.forEach(function(root){
     function fadeAmb(to,ms){
       if(!amb) return;
       clearInterval(fadeT); fadeT=null;
-      if(to>0&&amb.paused){ var p=amb.play(); if(p&&p.catch) p.catch(function(){ clearInterval(fadeT); fadeT=null; amb.volume=0; }); }
+      if(to>0&&amb.paused){ var p=amb.play(); if(p&&p.catch) p.catch(function(){ clearInterval(fadeT); fadeT=null; amb.volume=0; if(on) armTap(); }); }
       var from=amb.volume, steps=Math.max(1,Math.round(ms/50)), k=0;
       fadeT=setInterval(function(){
         k++; amb.volume=Math.max(0,Math.min(1,from+(to-from)*k/steps));
         if(k>=steps){ clearInterval(fadeT); fadeT=null; if(to===0) amb.pause(); }
       },50);
       go();
+    }
+    var armed=false;
+    function armTap(){
+      if(armed) return; armed=true; waiting=true;
+      pkOnTap(function(){
+        if(!on) return; pkCtx(true); setup(); if(amb&&amb.paused) amb.volume=0; startAmb();
+        if(v&&!v.ended){ v.muted=false; if(v.paused) v.play().catch(function(){}); }
+        go();
+      },function(){ var s=!amb||!amb.paused; if(s||!on){ armed=false; waiting=false; } return s||!on; });
     }
     function stripAudible(){return v&&!v.muted&&!v.paused&&!v.ended;}
     function ambAudible(){return amb&&!amb.paused&&amb.volume>0.02;}
@@ -1417,7 +1433,8 @@ roots.forEach(function(root){
     function go(){if(!run){run=true;requestAnimationFrame(draw);}}
     function startAmb(){ if(on&&!atEnd) fadeAmb(VOL,3000); }
     b.addEventListener('click',function(){
-      on=!on;
+      if(waiting&&on&&amb&&amb.paused){ waiting=false; }
+      else on=!on;
       try{sessionStorage.setItem('pkSound',on?'1':'0');localStorage.setItem('pkSnd',on?'1':'0');}catch(e){}
       if(on){
         pkCtx(true); setup();
@@ -1447,14 +1464,14 @@ roots.forEach(function(root){
     if(on&&v){
       v.muted=false;
       var p=v.play();
-      if(p&&p.catch) p.catch(function(){ v.muted=true; v.play().catch(function(){}); pkOnTap(function(){ if(!on) return; pkCtx(true); setup(); startAmb(); if(!v.ended){ v.muted=false; if(v.paused) v.play().catch(function(){}); } go(); }); });
+      if(p&&p.catch) p.catch(function(){ v.muted=true; v.play().catch(function(){}); armTap(); });
       startAmb();
       go();
     }
     if(on&&!v&&amb){
       amb.volume=0;
       var q=amb.play();
-      if(q&&q.then){ q.then(function(){ if(on) startAmb(); else amb.pause(); }).catch(function(){ pkOnTap(function(){ if(on){ pkCtx(true); amb.volume=0; startAmb(); } }); }); }
+      if(q&&q.then){ q.then(function(){ if(on) startAmb(); else amb.pause(); }).catch(function(){ armTap(); }); }
       else startAmb();
     }
     label();
