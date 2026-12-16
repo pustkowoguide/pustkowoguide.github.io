@@ -1310,6 +1310,22 @@ roots.forEach(function(root){
     'jak-czytac-pustkowo':'media/files/intro-ambient.mp3',
     '14-pierwsze-lata-domy-ziemia-morze':'media/files/ch1-4-ambient.mp3',
     '14-the-first-years-houses-land-and-sea':'media/files/ch1-4-ambient.mp3',
+    '11-dawna-wies-i-jej-mieszkancy':'media/files/ch1-ambient.mp3',
+    '11-the-old-village-and-its-residents':'media/files/ch1-ambient.mp3',
+    '12-kiedy-pustkowo-stalo-sie-letniskiem':'media/files/ch1-ambient.mp3',
+    '12-when-pustkowo-became-a-seaside-resort':'media/files/ch1-ambient.mp3',
+    '13-wojna-i-przerwana-ciaglosc':'media/files/ch1-ambient.mp3',
+    '13-war-and-a-break-in-continuity':'media/files/ch1-ambient.mp3',
+    '15-kolejka-ktora-laczyla-pustkowo-ze-swiatem':'media/files/ch1-ambient.mp3',
+    '15-the-railway-that-connected-pustkowo-to-the-world':'media/files/ch1-ambient.mp3',
+    '16-powrot-letniska':'media/files/ch1-ambient.mp3',
+    '16-the-return-of-the-resort':'media/files/ch1-ambient.mp3',
+    '17-co-pozostalo-w-krajobrazie':'media/files/ch1-ambient.mp3',
+    '17-how-to-read-pustkowo-on-the-ground':'media/files/ch1-ambient.mp3',
+    '41-trasa-zachodnia-lasem-na-dzika-plaze-sladami-kalkbergu':'media/files/ch4-ambient.mp3',
+    'western-route':'media/files/ch4-ambient.mp3',
+    '42-trasa-poludniowa-tylem-do-morza-miedzy-palacami':'media/files/ch4-ambient.mp3',
+    'southern-route':'media/files/ch4-ambient.mp3',
     '31-baltyk-slad-dawnego-ladu':'media/files/ch3-1-ambient.mp3',
     '32-klif-i-wydma-obieg-ladu':'media/files/ch3-2-ambient.mp3',
 'cliff-and-dune':'media/files/ch3-2-ambient.mp3',
@@ -1348,9 +1364,10 @@ roots.forEach(function(root){
   PkLoop.prototype.apply=function(){
     this.link();
     for(var k=0;k<2;k++){
-      var x=Math.max(0,Math.min(1,this.v*this.g[k]));
+      var x=Math.max(0,Math.min(1,this.v*this.g[k]*(this.k||1)));
       if(this.gn){ this.gn[k].gain.setTargetAtTime(x,ctx.currentTime,0.03); } else { this.a[k].volume=x; }
     }
+    if(this.bed){ var bv=this.v; if(Date.now()<(this.holdUntil||0)) bv=Math.max(bv,this.holdV); this.bed.volume=bv; }
   };
   Object.defineProperty(PkLoop.prototype,'volume',{get:function(){return this.v;},set:function(x){this.v=x;this.apply();}});
   PkLoop.prototype.play=function(){
@@ -1358,11 +1375,12 @@ roots.forEach(function(root){
     var p=this.a[this.i].play(), o=this.a[1-this.i];
     if(ctxTap&&!this.unl&&!this.xf){ this.unl=true; o.muted=true; o.play().then(function(){ o.pause(); o.currentTime=0; o.muted=false; }).catch(function(){ o.muted=false; }); }
     if(this.xf) this.a[1-this.i].play().catch(function(){});
+    if(this.bed&&this.bed.paused) this.bed.play();
     var me=this; if(p&&p.catch) p.catch(function(){ me.paused=true; });
     return p;
   };
   PkLoop.prototype.pause=function(){
-    this.paused=true;
+    this.paused=true; if(this.bed) this.bed.pause();
     if(this.xf){ clearInterval(this.xf); this.xf=null; this.a[this.i].pause(); this.i=1-this.i; }
     this.g[this.i]=1; this.g[1-this.i]=0; this.a[0].pause(); this.a[1].pause(); this.apply();
   };
@@ -1382,7 +1400,11 @@ roots.forEach(function(root){
 
   function makeUnit(holder,v,src){
     var amb=null;
-    if(src){ amb=new PkLoop(src); }
+    if(src){
+      amb=new PkLoop(src);
+      /* chapter 3 pages: the chapter 3 sound carries on underneath, the page's own sound sits quieter on top */
+      if(!v&&/ch3-\d-ambient/.test(src)){ amb.k=0.6; amb.bed=new PkLoop(src.replace(/ch3-\d-ambient/,'ch3-ambient')); }
+    }
     var b=document.createElement('button');
     b.type='button'; b.className='pk-snd'; b.innerHTML=SVG;
     holder.appendChild(b);
@@ -1438,18 +1460,24 @@ roots.forEach(function(root){
     }
     function go(){if(!run){run=true;requestAnimationFrame(draw);}}
     var handed=false, xUntil=0;
+    function pkName(s){ return (s||'').split('/').pop(); }
     function startAmb(){
       if(!on||atEnd||Date.now()<xUntil) return;
       if(!handed&&amb&&amb.a[amb.i].currentTime<1){
         handed=true;
         var pv=null; try{ pv=JSON.parse(sessionStorage.getItem('pkAmb')||'null'); }catch(e){}
         if(pv&&pv.v>0.05&&Date.now()-pv.at<60000){
-          var me=amb.a[0].src.split('/').pop(), t=pv.t+(Date.now()-pv.at)/1000;
-          if(pv.s.split('/').pop()===me){ amb.a[0].currentTime=t; }
-          else{
-            var old=new PkLoop(pv.s); old.a[0].currentTime=t; old.volume=Math.min(VOL,pv.v);
-            var op=old.play(); if(op&&op.catch) op.catch(function(){ handed=false; xUntil=0; clearInterval(ft); old.pause(); });
-            var k=0, o0=old.volume, ft=setInterval(function(){ k++; old.volume=o0*(1-k/120); if(k>=120){ clearInterval(ft); old.pause(); } },50);
+          var dt=(Date.now()-pv.at)/1000, gone=[];
+          (pv.l||[{s:pv.s,t:pv.t}]).forEach(function(o){
+            if(pkName(o.s)===pkName(amb.a[0].src)) amb.a[0].currentTime=o.t+dt;
+            else if(amb.bed&&pkName(o.s)===pkName(amb.bed.a[0].src)){ amb.bed.a[0].currentTime=o.t+dt; amb.holdV=Math.min(VOL,pv.v); amb.holdUntil=Date.now()+3500; }
+            else gone.push(o);
+          });
+          if(gone.length){
+            var o0=Math.min(VOL,pv.v), k=0, ft=null;
+            var olds=gone.map(function(o){ var x=new PkLoop(o.s); x.a[0].currentTime=o.t+dt; x.lv=(o.lv!=null?Math.min(o0,o.lv):o0); x.volume=x.lv; return x; });
+            olds.forEach(function(x){ var op=x.play(); if(op&&op.catch) op.catch(function(){ handed=false; xUntil=0; clearInterval(ft); olds.forEach(function(y){ y.pause(); }); }); });
+            ft=setInterval(function(){ k++; olds.forEach(function(x){ x.volume=x.lv*(1-k/120); }); if(k>=120){ clearInterval(ft); olds.forEach(function(x){ x.pause(); }); } },50);
             xUntil=Date.now()+6000; fadeAmb(VOL,6000); return;
           }
         }
@@ -1458,9 +1486,12 @@ roots.forEach(function(root){
     }
     window.addEventListener('pagehide',function(){
       if(!amb) return;
-      var el=amb.a[amb.i];
-      try{ sessionStorage.setItem('pkAmb',JSON.stringify({s:el.src,t:el.currentTime,v:amb.paused?0:amb.volume,at:Date.now()})); }catch(e){}
+      var l=[amb].concat(amb.bed?[amb.bed]:[]).map(function(m){ var el=m.a[m.i]; return {s:el.src,t:el.currentTime,lv:m.paused?0:m.v*(m.k||1)}; });
+      try{ sessionStorage.setItem('pkAmb',JSON.stringify({s:l[0].s,t:l[0].t,l:l,v:amb.paused?0:amb.volume,at:Date.now()})); }catch(e){}
     });
+    /* talking characters: the soundscape steps back while they speak */
+    document.addEventListener('pk:voice-start',function(){ if(on&&amb&&!amb.paused&&!atEnd) fadeAmb(VOL*0.25,800); });
+    document.addEventListener('pk:voice-end',function(){ if(on&&amb&&!amb.paused&&!atEnd) fadeAmb(VOL,2500); });
     b.addEventListener('click',function(){
       if(waiting&&on&&amb&&amb.paused){ waiting=false; }
       else on=!on;
