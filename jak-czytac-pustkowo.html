@@ -1293,7 +1293,7 @@ roots.forEach(function(root){
     evs.forEach(function(n){document.addEventListener(n,h,true);});
     return off;
   }
-  var ctx=null, VOL=/(jak-czytac|how-to-read)-pustkowo/.test(location.pathname)?0.3:0.6, ctxTap=false;
+  var ctx=null, VOL=/(jak-czytac|how-to-read)-pustkowo|2-pustkowo-dzis|pustkowo-today/.test(location.pathname)?0.3:0.6, ctxTap=false;
   function pkCtx(tap){
     try{ ctx=ctx||new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; }
     if(tap) ctxTap=true;
@@ -1312,16 +1312,6 @@ roots.forEach(function(root){
     '14-the-first-years-houses-land-and-sea':'media/files/ch1-4-ambient.mp3',
     '11-dawna-wies-i-jej-mieszkancy':'media/files/ch1-ambient.mp3',
     '11-the-old-village-and-its-residents':'media/files/ch1-ambient.mp3',
-    '12-kiedy-pustkowo-stalo-sie-letniskiem':'media/files/ch1-ambient.mp3',
-    '12-when-pustkowo-became-a-seaside-resort':'media/files/ch1-ambient.mp3',
-    '13-wojna-i-przerwana-ciaglosc':'media/files/ch1-ambient.mp3',
-    '13-war-and-a-break-in-continuity':'media/files/ch1-ambient.mp3',
-    '15-kolejka-ktora-laczyla-pustkowo-ze-swiatem':'media/files/ch1-ambient.mp3',
-    '15-the-railway-that-connected-pustkowo-to-the-world':'media/files/ch1-ambient.mp3',
-    '16-powrot-letniska':'media/files/ch1-ambient.mp3',
-    '16-the-return-of-the-resort':'media/files/ch1-ambient.mp3',
-    '17-co-pozostalo-w-krajobrazie':'media/files/ch1-ambient.mp3',
-    '17-how-to-read-pustkowo-on-the-ground':'media/files/ch1-ambient.mp3',
     '41-trasa-zachodnia-lasem-na-dzika-plaze-sladami-kalkbergu':'media/files/ch4-ambient.mp3',
     'western-route':'media/files/ch4-ambient.mp3',
     '42-trasa-poludniowa-tylem-do-morza-miedzy-palacami':'media/files/ch4-ambient.mp3',
@@ -1387,10 +1377,11 @@ roots.forEach(function(root){
   PkLoop.prototype.chk=function(n){
     var me=this, el=me.a[n], d=el.duration;
     if(n!==me.i||me.paused||me.xf||!d||!isFinite(d)) return;
-    var XF=Math.min(4,d/4);
+    var XF=Math.min(8,d/4);
     if(el.currentTime<d-XF-0.3) return;
     var j=1-me.i, nx=me.a[j], t0=Date.now();
-    nx.currentTime=0; me.g[j]=0; me.apply(); nx.play().catch(function(){});
+    /* never start again from the very beginning: blend into a random later point */
+    nx.currentTime=Math.min(d*0.4,1.5+Math.random()*d*0.35); me.g[j]=0; me.apply(); nx.play().catch(function(){});
     me.xf=setInterval(function(){
       var r=Math.min(1,(Date.now()-t0)/(XF*1000));
       me.g[me.i]=Math.cos(r*Math.PI/2); me.g[j]=Math.sin(r*Math.PI/2); me.apply();
