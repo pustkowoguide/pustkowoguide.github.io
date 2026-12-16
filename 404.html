@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Błąd 404 - Przewodnik po Pustkowie</title><meta name="robots" content="noindex, follow"><meta name="generator" content="Publii Open-Source CMS for Static Site"><link rel="alternate" type="application/atom+xml" href="https://pustkowo.org/feed.xml" title="Przewodnik po Pustkowie - RSS"><link rel="alternate" type="application/json" href="https://pustkowo.org/feed.json" title="Przewodnik po Pustkowie - JSON"><meta property="og:title" content="Przewodnik po śladach | Pomorze Zachodnie"><meta property="og:image" content="https://pustkowo.org/media/website/pustkowo-social-pl-2.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="Przewodnik po śladach | Pomorze Zachodnie"><meta property="og:description" content="Poznaj Pustkowo koło Rewala na Pomorzu Zachodnim: jego historię, przyrodę i trasy rowerowe. Cyfrowy przewodnik po śladach zapisanych w krajobrazie."><meta property="og:url" content="https://pustkowo.org/"><meta property="og:type" content="website"><link rel="shortcut icon" href="https://pustkowo.org/media/website/favicon.png" type="image/png"><link rel="preload" href="https://pustkowo.org/assets/dynamic/fonts/librefranklin/librefranklin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="https://pustkowo.org/assets/dynamic/fonts/librefranklin/librefranklin-italic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="https://pustkowo.org/assets/css/fontawesome-all.min.css?v&#x3D;85514f933f9e0b82460af63f1a403fa5"><link rel="stylesheet" href="https://pustkowo.org/assets/css/style.css?v&#x3D;6ea401e8144f848c95fed032a802b1f6"><script type="application/ld+json">{"@context":"http://schema.org","@type":"Organization","name":"Przewodnik po Pustkowie","logo":"https://pustkowo.org/media/website/pustkowo_logo_lichen_bottom.svg","url":"https://pustkowo.org/"}</script><noscript><style>img[loading] {
+<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Błąd 404 - Przewodnik po Pustkowie</title><meta name="robots" content="noindex, follow"><meta name="generator" content="Publii Open-Source CMS for Static Site"><link rel="alternate" type="application/atom+xml" href="https://pustkowo.org/feed.xml" title="Przewodnik po Pustkowie - RSS"><link rel="alternate" type="application/json" href="https://pustkowo.org/feed.json" title="Przewodnik po Pustkowie - JSON"><meta property="og:title" content="Przewodnik po śladach | Pomorze Zachodnie"><meta property="og:image" content="https://pustkowo.org/media/website/pustkowo-social-pl-2.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="Przewodnik po śladach | Pomorze Zachodnie"><meta property="og:description" content="Poznaj Pustkowo koło Rewala na Pomorzu Zachodnim: jego historię, przyrodę i trasy rowerowe. Cyfrowy przewodnik po śladach zapisanych w krajobrazie."><meta property="og:url" content="https://pustkowo.org/"><meta property="og:type" content="website"><link rel="shortcut icon" href="https://pustkowo.org/media/website/favicon.png" type="image/png"><link rel="preload" href="https://pustkowo.org/assets/dynamic/fonts/librefranklin/librefranklin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="https://pustkowo.org/assets/dynamic/fonts/librefranklin/librefranklin-italic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="https://pustkowo.org/assets/css/fontawesome-all.min.css?v&#x3D;85514f933f9e0b82460af63f1a403fa5"><link rel="stylesheet" href="https://pustkowo.org/assets/css/style.css?v&#x3D;ebff3a3c70ef53623fbbd727c2b553c7"><script type="application/ld+json">{"@context":"http://schema.org","@type":"Organization","name":"Przewodnik po Pustkowie","logo":"https://pustkowo.org/media/website/pustkowo_logo_lichen_bottom.svg","url":"https://pustkowo.org/"}</script><noscript><style>img[loading] {
                     opacity: 1;
                 }</style></noscript><script>try{var t=+localStorage.getItem('pkIntroAt');if(t&&Date.now()-t<2592e6)sessionStorage.setItem('pkIntroSeen','1');}catch(e){}</script><script>(function () {
   var p = location.pathname;
@@ -797,8 +797,10 @@ html.pk-lock,html.pk-lock body{overflow:hidden}</style><script>(function(){
     if(v.currentTime>v.duration-1.0) prestart();
   });
   v.addEventListener('ended',toLoop);
-  box.addEventListener('wheel',function(){ if(endShown) leave(); },{passive:true});
-  box.addEventListener('touchmove',function(){ if(endShown) leave(); },{passive:true});
+  var acc=0, accT=0, ty=null;
+  box.addEventListener('wheel',function(e){ if(!chosen&&!endShown) return; var n=Date.now(); if(n-accT>600) acc=0; accT=n; acc+=e.deltaY; if(acc>(endShown?20:150)) leave(); },{passive:true});
+  box.addEventListener('touchstart',function(e){ ty=e.touches[0].clientY; },{passive:true});
+  box.addEventListener('touchend',function(e){ if(ty===null) return; var dy=ty-e.changedTouches[0].clientY; ty=null; if((chosen||endShown)&&dy>(endShown?30:60)) leave(); },{passive:true});
   document.addEventListener('keydown',function(e){ if(e.key==='Escape') leave(); });
 })();</script><script>document.addEventListener('DOMContentLoaded', function () {
   var T = {
@@ -1434,7 +1436,30 @@ roots.forEach(function(root){
       if(playing||fadeT){requestAnimationFrame(draw);}else{run=false;}
     }
     function go(){if(!run){run=true;requestAnimationFrame(draw);}}
-    function startAmb(){ if(on&&!atEnd) fadeAmb(VOL,3000); }
+    var handed=false, xUntil=0;
+    function startAmb(){
+      if(!on||atEnd||Date.now()<xUntil) return;
+      if(!handed&&amb&&amb.a[amb.i].currentTime<1){
+        handed=true;
+        var pv=null; try{ pv=JSON.parse(sessionStorage.getItem('pkAmb')||'null'); }catch(e){}
+        if(pv&&pv.v>0.05&&Date.now()-pv.at<60000){
+          var me=amb.a[0].src.split('/').pop(), t=pv.t+(Date.now()-pv.at)/1000;
+          if(pv.s.split('/').pop()===me){ amb.a[0].currentTime=t; }
+          else{
+            var old=new PkLoop(pv.s); old.a[0].currentTime=t; old.volume=Math.min(VOL,pv.v);
+            var op=old.play(); if(op&&op.catch) op.catch(function(){ handed=false; xUntil=0; clearInterval(ft); old.pause(); });
+            var k=0, o0=old.volume, ft=setInterval(function(){ k++; old.volume=o0*(1-k/120); if(k>=120){ clearInterval(ft); old.pause(); } },50);
+            xUntil=Date.now()+6000; fadeAmb(VOL,6000); return;
+          }
+        }
+      }
+      fadeAmb(VOL,3000);
+    }
+    window.addEventListener('pagehide',function(){
+      if(!amb) return;
+      var el=amb.a[amb.i];
+      try{ sessionStorage.setItem('pkAmb',JSON.stringify({s:el.src,t:el.currentTime,v:amb.paused?0:amb.volume,at:Date.now()})); }catch(e){}
+    });
     b.addEventListener('click',function(){
       if(waiting&&on&&amb&&amb.paused){ waiting=false; }
       else on=!on;
@@ -1949,7 +1974,7 @@ document.addEventListener('DOMContentLoaded',function(){
   'what-the-postcards-left-out':['12-kiedy-pustkowo-stalo-sie-letniskiem.html','1.2 Kiedy Pustkowo stało się letniskiem','Wille, pawilon plażowy i pierwsi letnicy.','https://pustkowo.org/media/posts/20/responsive/Pustchow_Villen_1909_handwriting_retained_web-2-xs.webp'],
   'wasze-zdjecia':['2-pustkowo-dzis-turystyka-bez-pospiechu.html','2. Pustkowo dziś','Życie wsi dzisiaj i pomysły na dłuższy pobyt.','https://pustkowo.org/media/posts/6/responsive/Pustkowo_2_opener_forest_and_sea-xs.webp'],
   'o-projekcie':['pod-powierzchnia.html','Pod powierzchnią','Stare pocztówki i nieopowiedziane historie Pustkowa.','https://pustkowo.org/media/posts/20/responsive/Pustchow_Villen_1909_handwriting_retained_web-2-xs.webp'],
-  'zrodla-i-materialy':['jak-czytac-pustkowo.html','Jak czytać Pustkowo','Od czego zacząć: warstwy wsi, które wciąż widać w krajobrazie.','https://pustkowo.org/media/posts/4/responsive/Pustkowo_rysunek_bez_ramki-xs.webp']
+  'zrodla-i-materialy':['pod-powierzchnia.html','Pod powierzchnią','Stare pocztówki i nieopowiedziane historie Pustkowa.','https://pustkowo.org/media/posts/20/responsive/Pustchow_Villen_1909_handwriting_retained_web-2-xs.webp']
  };
  var d=N[p],e=document.querySelector('article.post .post__entry')||document.querySelector('article.post');
  if(!d||!e||document.querySelector('.pk-readnext'))return;
@@ -1969,7 +1994,7 @@ document.addEventListener('DOMContentLoaded',function(){
   '12-kiedy-pustkowo-stalo-sie-letniskiem':['1.2 Kiedy Pustkowo stało się letniskiem','posts/20/responsive/Pustchow_Villen_1909_handwriting_retained_web-2-xs.webp'],
   '13-wojna-i-przerwana-ciaglosc':['1.3 Wojna i przerwana ciągłość','files/pustkowo-1-3-dom.jpg'],
   '14-pierwsze-lata-domy-ziemia-morze':['1.4 Pierwsze lata: domy, ziemia, morze','posts/22/responsive/Pustkowo_1972_92_crop-xs.webp'],
-  '15-kolejka-ktora-laczyla-pustkowo-ze-swiatem':['1.5 Kolejka, która łączyła Pustkowo ze światem','posts/23/responsive/Dworzec_kolejowy_1984783_Fotopolska-Eu-xs.webp'],
+  '15-kolejka-ktora-laczyla-pustkowo-ze-swiatem':['1.5 Kolejka, która łączyła Pustkowo ze światem','posts/23/responsive/1-5-xs.webp'],
   '16-powrot-letniska':['1.6 Powrót letniska','posts/24/responsive/Pustkowo_1-6_swietlica_1967-1968_cropped-xs.webp'],
   '17-co-pozostalo-w-krajobrazie':['1.7 Co pozostało w krajobrazie','posts/25/responsive/Pustkowo_1-7_pond_1930s-xs.webp'],
   '2-pustkowo-dzis-turystyka-bez-pospiechu':['2. Pustkowo dziś: turystyka bez pośpiechu','posts/6/responsive/Pustkowo_2_opener_forest_and_sea-xs.webp'],
