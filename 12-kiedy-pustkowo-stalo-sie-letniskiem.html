@@ -1893,12 +1893,14 @@ roots.forEach(function(root){
     var n;
     while ((n = w.nextNode())) {
       var v = n.nodeValue;
-      var f = v.replace(re, function (m, a, b) { return a + b + ' '; }).replace(re, function (m, a, b) { return a + b + ' '; });
+      var f = v.replace(re, function (m, a, b) { return a + b + '\u00a0'; }).replace(re, function (m, a, b) { return a + b + '\u00a0'; });
       if (f !== v) n.nodeValue = f;
     }
   }
   function run() { fix(document.getElementById('main') || document.querySelector('main') || document.body); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  window.addEventListener('load', run);
+  setTimeout(run, 1500);
 })();</script><style>#pk-top .pk-left a.pk-upd{color:#5f6d14!important;font-weight:600}
 #pk-top .pk-left a.pk-upd .pk-upd-s{display:none}
 #menu li.pk-menu-map{display:none}
