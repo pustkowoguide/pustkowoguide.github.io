@@ -3,12 +3,34 @@
     <title>Przewodnik po Pustkowie</title>
     <link href="https://pustkowo.org/feed.xml" rel="self" />
     <link href="https://pustkowo.org" />
-    <updated>2026-12-19T08:44:45+01:00</updated>
+    <updated>2026-12-22T11:30:36+01:00</updated>
     <author>
         <name>Karolina</name>
     </author>
     <id>https://pustkowo.org</id>
 
+    <entry>
+        <title>Kiedy Pustkowo miało jezioro</title>
+        <author>
+            <name>Karolina</name>
+        </author>
+        <link href="https://pustkowo.org/kiedy-pustkowo-mialo-jezioro.html"/>
+        <id>https://pustkowo.org/kiedy-pustkowo-mialo-jezioro.html</id>
+        <media:content url="https://pustkowo.org/media/posts/34/Kiedy-Pustkowo-mialo-jezioro.jpg" medium="image" />
+            <category term="Niechorze"/>
+            <category term="Messtischblatt"/>
+            <category term="Liwia Łuża"/>
+            <category term="Dreżewo"/>
+
+        <updated>2026-12-22T11:23:23+01:00</updated>
+            <summary type="html">
+                <![CDATA[
+                        <img src="https://pustkowo.org/media/posts/34/Kiedy-Pustkowo-mialo-jezioro.jpg" alt="" />
+                    Pod powierzchnią Gdy przejdziesz przez drogę nr 102 z ulicy Bałtyckiej na południowym skraju Pustkowa i zejdziesz w dół, zostawiając&hellip;
+                ]]>
+            </summary>
+        <content></content>
+    </entry>
     <entry>
         <title>Co pominęły pocztówki: Hauptstraße w Pustchow</title>
         <author>
@@ -25,7 +47,7 @@
             <summary type="html">
                 <![CDATA[
                         <img src="https://pustkowo.org/media/posts/32/Co-pominely-pocztowki.jpg" alt="" />
-                    Pod powierzchnią01Pocztówka Każda pocztówka jest reklamą. Ktoś wybiera miejsce, porę roku i napis, by uchwycić na kartce jeden widok, który&hellip;
+                    Pod powierzchnią Każda pocztówka jest reklamą. Ktoś wybiera miejsce, porę roku i napis, by uchwycić na kartce jeden widok, który&hellip;
                 ]]>
             </summary>
         <content></content>
