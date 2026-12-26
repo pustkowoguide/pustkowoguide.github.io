@@ -677,9 +677,10 @@ html.pk-lock,html.pk-lock body{overflow:hidden}</style><script>(function(){
   var force=/[?&#]intro/.test(location.search+location.hash);
   var isHome=/^\/(en\/|pl\/|de\/)?(index\.html)?$/.test(p)||/\/preview\/(index\.html)?$/.test(p)||document.body.classList.contains('home');
   if(!isHome) return;
+  var skipAuto=false;
   if(!force){
-    try{ if(sessionStorage.getItem('pkIntroSeen')) return; }catch(e){}
-    if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    try{ if(sessionStorage.getItem('pkIntroSeen')) skipAuto=true; }catch(e){}
+    if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) skipAuto=true;
   }
 
   /* LANGUAGES: add 'de' to LANGS when the German site is live */
@@ -702,6 +703,8 @@ html.pk-lock,html.pk-lock body{overflow:hidden}</style><script>(function(){
   var btns='';
   LANGS.forEach(function(l){ btns+='<button type="button" data-l="'+l+'" lang="'+l+'">'+ALL[l].enter+'</button>'; });
 
+  function pkRun(replay){
+  chosen=null; T=ALL[site];
   var box=document.createElement('div');
   box.id='pk-intro'; box.className='pk-waiting'+(tall?' pk-tall':'');
   box.innerHTML=
@@ -712,8 +715,8 @@ html.pk-lock,html.pk-lock body{overflow:hidden}</style><script>(function(){
       '<div class="pk-sub notranslate" translate="no" aria-label="'+T.sub+'">'+letters(T.sub,1.8)+'</div>'+
       '<div class="pk-enter"><div class="pk-langs">'+btns+'</div><div class="pk-note" aria-hidden="true">&#9835;</div></div>'+
     '</div>'+
-        '<button type="button" class="pk-ctrl pk-sound"><svg viewBox="0 0 27 20" aria-hidden="true"><path class="pk-spk" d="M3.2 7.6 Q5 7.4 6.8 7.7 L11.6 3.4 Q12.1 10 11.7 16.7 L6.9 12.5 Q4.9 12.7 3.1 12.4 Q2.8 10 3.2 7.6 Z"/><path class="pk-x" d="M17 7.2 Q19.6 9.8 22.4 12.6 M22.3 7.3 Q19.5 10 16.9 12.7"/><g class="pk-arcs"><path d="M15 7.3 Q16.8 10 15.1 12.8"/><path d="M18.2 5 Q21.2 10.1 18.4 15.2"/><path d="M21.5 2.8 Q25.7 10 21.7 17.4"/></g></svg></button>'+
-    '<button type="button" class="pk-ctrl pk-skip" aria-label="'+T.skip+'"><svg viewBox="0 0 24 30" width="24" height="30" aria-hidden="true" style="display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M12 3v23M3 17l9 9 9-9"/></svg></button>'+
+        '<button type="button" class="pk-ctrl pk-sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pk-spk" d="M3.5 9.5h3.3l4.7-3.8v12.6l-4.7-3.8H3.5z"/><path class="pk-x" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/><g class="pk-arcs"><path d="M15 9.6a3.4 3.4 0 0 1 0 4.8"/><path d="M17.4 7.4a6.5 6.5 0 0 1 0 9.2"/><path d="M19.8 5.2a9.6 9.6 0 0 1 0 13.6"/></g></svg></button>'+
+    '<button type="button" class="pk-ctrl pk-skip" aria-label="'+T.skip+'"><svg viewBox="0 0 24 24" aria-hidden="true" style="display:block;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round"><path d="M12 4.5v14.5M7 14l5 5 5-5"/></svg></button>'+
     '<div class="pk-nextwrap"><button type="button" class="pk-next">'+T.next+' &nbsp;&#8595;</button></div>';
   document.body.appendChild(box);
   document.documentElement.classList.add('pk-lock');
@@ -764,8 +767,22 @@ html.pk-lock,html.pk-lock body{overflow:hidden}</style><script>(function(){
       location.href=HOME[chosen];
       return;
     }
-    var k=0, a=v.volume, b=lp.volume;
+    var k=0, a=v.volume, b=lp.volume, roVol=false;
+    try{ v.volume=0.5; roVol=(v.volume!==0.5); v.volume=a; }catch(e){}
+    if(roVol){
+      /* iPhone: volume cannot be changed, so fade the sound out with Web Audio */
+      try{
+        var AC=window.AudioContext||window.webkitAudioContext, ac=new AC(), g=ac.createGain();
+        g.connect(ac.destination);
+        [v,lp].forEach(function(el){ try{ ac.createMediaElementSource(el).connect(g); }catch(e){} });
+        if(ac.resume) ac.resume();
+        g.gain.setValueAtTime(1,ac.currentTime);
+        g.gain.linearRampToValueAtTime(0,ac.currentTime+12);
+      }catch(e){}
+      setTimeout(function(){ v.pause(); lp.pause(); },12000);
+    } else {
             var fade=setInterval(function(){ k++; var r=0.5*(1+Math.cos(Math.PI*Math.min(1,k/150))); v.volume=a*r; lp.volume=b*r; if(k>=150){clearInterval(fade); v.pause(); lp.pause();} },80);
+    }
     box.classList.add('pk-out');
     document.documentElement.classList.remove('pk-lock');
     var pkWait=document.getElementById('pk-wait');
@@ -796,7 +813,7 @@ html.pk-lock,html.pk-lock body{overflow:hidden}</style><script>(function(){
   box.querySelector('.pk-next').addEventListener('click',leave);
   v.addEventListener('timeupdate',function(){
     if(!v.duration) return;
-    if(v.currentTime>v.duration-2.4) showEnd();
+    if(v.currentTime>v.duration-(tall?6.3:2.4)) showEnd();
     if(v.currentTime>v.duration-1.0) prestart();
   });
   v.addEventListener('ended',toLoop);
@@ -805,6 +822,27 @@ html.pk-lock,html.pk-lock body{overflow:hidden}</style><script>(function(){
   box.addEventListener('touchstart',function(e){ ty=e.touches[0].clientY; },{passive:true});
   box.addEventListener('touchend',function(e){ if(ty===null) return; var dy=ty-e.changedTouches[0].clientY; ty=null; if((chosen||endShown)&&dy>(endShown?30:60)) leave(); },{passive:true});
   document.addEventListener('keydown',function(e){ if(e.key==='Escape') leave(); });
+  /* tap anywhere: first tap = enter (film + sound); after the film ends, a tap goes to the page */
+  box.addEventListener('click',function(e){
+    if(e.target.closest&&e.target.closest('button')) return;
+    if(!chosen){ choose(site); return; }
+    if(endShown) leave();
+  });
+  if(replay) choose(site);
+  }
+
+  /* the "Zobacz intro" link at the bottom replays the film here, with sound */
+  window.pkIntroReplay=function(){
+    var o=document.getElementById('pk-intro');
+    if(o){ if(!o.classList.contains('pk-out')) return; o.parentNode.removeChild(o); }
+    pkRun(true);
+  };
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a.pk-replay');
+    if(!a) return;
+    e.preventDefault(); window.pkIntroReplay();
+  },true);
+  if(!skipAuto) pkRun(false);
 })();</script><script>document.addEventListener('DOMContentLoaded', function () {
   var T = {
     '404 error': 'Ten ślad prowadzi donikąd',
@@ -1295,7 +1333,8 @@ roots.forEach(function(root){
     evs.forEach(function(n){document.addEventListener(n,h,true);});
     return off;
   }
-  var ctx=null, VOL=/(jak-czytac|how-to-read)-pustkowo|2-pustkowo-dzis|pustkowo-today/.test(location.pathname)?0.3:0.6, ctxTap=false;
+  /* one level for all backgrounds; Jak czytać + Pustkowo dziś stay at half; ch1 file is quieter, so a bit more */
+  var ctx=null, VOL=/(jak-czytac|how-to-read)-pustkowo|2-pustkowo-dzis|pustkowo-today/.test(location.pathname)?0.3:(/1-pustkowo-dawniej|pustkowo-a-history|11-dawna-wies|11-the-old-village/.test(location.pathname)?0.9:0.6), ctxTap=false;
   function pkCtx(tap){
     try{ ctx=ctx||new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; }
     if(tap) ctxTap=true;
@@ -1330,10 +1369,8 @@ roots.forEach(function(root){
     '36-krajobraz-w-ruchu':'media/files/ch3-6-ambient.mp3',
     'landscape-in-motion':'media/files/ch3-6-ambient.mp3'
   };
-  var SVG='<svg viewBox="0 0 27 20" aria-hidden="true">'+
-    '<path class="pk-spk" d="M3.2 7.6 Q5 7.4 6.8 7.7 L11.6 3.4 Q12.1 10 11.7 16.7 L6.9 12.5 Q4.9 12.7 3.1 12.4 Q2.8 10 3.2 7.6 Z"/>'+
-    '<path class="pk-x" d="M17 7.2 Q19.6 9.8 22.4 12.6 M22.3 7.3 Q19.5 10 16.9 12.7"/>'+
-    '<g class="pk-arcs"><path d="M15 7.3 Q16.8 10 15.1 12.8"/><path d="M18.2 5 Q21.2 10.1 18.4 15.2"/><path d="M21.5 2.8 Q25.7 10 21.7 17.4"/></g>'+
+  var SVG='<svg viewBox="0 0 24 24" aria-hidden="true">'+
+    '<path class="pk-spk" d="M3.5 9.5h3.3l4.7-3.8v12.6l-4.7-3.8H3.5z"/><path class="pk-x" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/><g class="pk-arcs"><path d="M15 9.6a3.4 3.4 0 0 1 0 4.8"/><path d="M17.4 7.4a6.5 6.5 0 0 1 0 9.2"/><path d="M19.8 5.2a9.6 9.6 0 0 1 0 13.6"/></g>'+
     '</svg>';
 
   /* seamless loop: two players, the end blends into the start */
@@ -1555,6 +1592,18 @@ roots.forEach(function(root){
     b.querySelectorAll('.pk-snd').forEach(function(x){x.remove();});
     var ic=document.createElement('span'); ic.className='pk-snd pk-voice'; ic.setAttribute('aria-hidden','true'); ic.innerHTML=SVG; b.appendChild(ic);
     var a=new Audio(b.getAttribute('data-voice')+'-'+lang+'.mp3'); a.preload='none';
+    /* voices: one level for all (Web Audio, so it works on iPhone too) */
+    var VG={'zubke-pl':0.63,'zubke-en':0.52,'admin-pl':0.6,'admin-en':0.6,'berlin-pl':0.6,'berlin-en':0.62,'cook2-pl':0.61,'cook2-en':0.62,'boy-pl':0.6,'boy-en':0.62};
+    var vk=(b.getAttribute('data-voice')||'').replace(/^.*pk-|-voice$/g,'')+'-'+lang, G=VG[vk]||0.6;
+    function vLevel(){
+      if(a._pkG) { if(a._pkC.state!=='running'&&a._pkC.resume) a._pkC.resume(); return; }
+      try{
+        var AC=window.AudioContext||window.webkitAudioContext, c=window.pkVoiceCtx||(window.pkVoiceCtx=new AC());
+        if(c.state!=='running'&&c.resume) c.resume();
+        var sn=c.createMediaElementSource(a), g=c.createGain(); g.gain.value=G; sn.connect(g); g.connect(c.destination);
+        a._pkG=g; a._pkC=c;
+      }catch(e){ a.volume=G; }
+    }
     b._pkAudio=a;
     var talking=false;
     b.setAttribute('aria-label',labels[lang]); b.setAttribute('aria-pressed','false');
@@ -1567,7 +1616,7 @@ roots.forEach(function(root){
     b.addEventListener('click',function(){
       if(talking){stop();return;}
       set(true); document.dispatchEvent(new CustomEvent('pk:voice-start'));
-      a.currentTime=0; var p=a.play(); if(p&&p.catch)p.catch(stop); playV();
+      vLevel(); a.currentTime=0; var p=a.play(); if(p&&p.catch)p.catch(stop); playV();
     });
     a.addEventListener('ended',stop);
   });
@@ -1838,12 +1887,27 @@ roots.forEach(function(root){
   }
 })();</script><style>.pk-replay{display:block;width:max-content;padding:.5rem .6rem;text-align:center;margin:.2rem auto 1.6rem;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:#A0521D;text-decoration:none;border:0}
 .pk-replay:hover{text-decoration:underline}
-.pk-replay span{font-size:.75em;margin-right:.4em}</style><script>(function(){
+.pk-replay span{font-size:.75em;margin-right:.4em}
+.pk-replay .pk-play{display:inline-block;width:1em;height:1em;vertical-align:-.14em;margin-right:.45em;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round}
+.pk-snd:not(.pk-voice) svg,#pk-intro .pk-ctrl svg{width:26px!important;height:26px!important;overflow:visible}
+.pk-snd:not(.pk-voice) svg path,#pk-intro .pk-ctrl svg path{fill:none!important;stroke:#193F46!important;stroke-width:1.4!important;stroke-linecap:round;stroke-linejoin:round}
+.pk-snd:not(.pk-voice) .pk-arcs path,#pk-intro .pk-sound .pk-arcs path{opacity:1!important;animation:none!important}
+html:not(.pk-no-invite) .pk-snd:not(.is-on):not(.pk-voice) .pk-arcs{display:none!important}
+html:not(.pk-no-invite) .pk-snd:not(.is-on):not(.pk-voice) .pk-x{opacity:1!important;animation:none!important}
+#pk-intro button.pk-ctrl{background:radial-gradient(closest-side,rgba(242,238,228,.94) 0,rgba(242,238,228,.8) 55%,rgba(242,238,228,0) 100%)!important;border:0!important;padding:0!important;width:68px;height:68px;align-items:center;justify-content:center;bottom:calc(10px + env(safe-area-inset-bottom))!important}
+#pk-intro.pk-playing button.pk-ctrl,#pk-intro.pk-ended button.pk-ctrl{display:flex!important}
+#pk-intro button.pk-ctrl.pk-sound{left:auto!important;right:66px!important}
+#pk-intro button.pk-ctrl.pk-skip.pk-skip{animation:none!important;padding:0!important;left:auto!important;right:6px!important}
+#pk-intro.pk-ended button.pk-ctrl.pk-skip.pk-skip{display:flex!important;opacity:0;pointer-events:none;transition:opacity 1.6s ease 6s}
+#pk-intro .pk-ctrl svg{width:30px!important;height:30px!important}
+#pk-intro .pk-skip svg{width:34px!important;height:34px!important}
+#pk-intro .pk-ctrl svg path{stroke-width:1.8!important}
+#pk-intro .pk-nextwrap{bottom:calc(92px + env(safe-area-inset-bottom))!important}</style><script>(function(){
   var d=document, h=d.documentElement, end=d.querySelector('.pk-home-end');
   if(!/^\/(en\/|pl\/|de\/)?(index\.html)?$/.test(location.pathname) || !end) return;
   var L={pl:'Zobacz intro',en:'Watch the intro',de:'Intro ansehen'}, lg=(h.lang||'pl').slice(0,2);
   var r=d.createElement('a'); r.className='pk-replay'; r.href='?intro';
-  r.innerHTML='<span aria-hidden="true">&#9654;</span>'+(L[lg]||L.en);
+  r.innerHTML='<svg class="pk-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>'+(L[lg]||L.en);
   end.parentNode.insertBefore(r,end.nextSibling);
 })();</script><script>(function(){
   document.querySelectorAll('.guide-panel--seasons .guide-panel__images').forEach(function(w){
