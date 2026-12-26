@@ -717,7 +717,7 @@ html.pk-lock,html.pk-lock body{overflow:hidden}</style><script>(function(){
     '</div>'+
         '<button type="button" class="pk-ctrl pk-sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pk-spk" d="M3.5 9.5h3.3l4.7-3.8v12.6l-4.7-3.8H3.5z"/><path class="pk-x" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/><g class="pk-arcs"><path d="M15 9.6a3.4 3.4 0 0 1 0 4.8"/><path d="M17.4 7.4a6.5 6.5 0 0 1 0 9.2"/><path d="M19.8 5.2a9.6 9.6 0 0 1 0 13.6"/></g></svg></button>'+
     '<button type="button" class="pk-ctrl pk-skip" aria-label="'+T.skip+'"><svg viewBox="0 0 24 24" aria-hidden="true" style="display:block;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round"><path d="M12 4.5v14.5M7 14l5 5 5-5"/></svg></button>'+
-    '<div class="pk-nextwrap"><button type="button" class="pk-next">'+T.next+' &nbsp;&#8595;</button></div>';
+    '<div class="pk-nextwrap"><button type="button" class="pk-next">'+T.next+'<svg viewBox="0 0 18 26" aria-hidden="true" style="display:block;width:18px;height:26px;margin:6px auto 0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M9 1.5v22.5M4 19l5 5 5-5"/></svg></button></div>';
   document.body.appendChild(box);
   document.documentElement.classList.add('pk-lock');
   box.classList.remove('pk-waiting'); void box.offsetWidth; box.classList.add('pk-waiting');
@@ -783,6 +783,9 @@ html.pk-lock,html.pk-lock body{overflow:hidden}</style><script>(function(){
     } else {
             var fade=setInterval(function(){ k++; var r=0.5*(1+Math.cos(Math.PI*Math.min(1,k/150))); v.volume=a*r; lp.volume=b*r; if(k>=150){clearInterval(fade); v.pause(); lp.pause();} },80);
     }
+    try{ window.scrollTo(0,0); }catch(e){}
+    var pkH=document.documentElement; pkH.classList.add('pk-rising');
+    setTimeout(function(){ pkH.classList.remove('pk-rising'); },900);
     box.classList.add('pk-out');
     document.documentElement.classList.remove('pk-lock');
     var pkWait=document.getElementById('pk-wait');
@@ -799,7 +802,7 @@ html.pk-lock,html.pk-lock body{overflow:hidden}</style><script>(function(){
     sub.innerHTML=letters(T.sub,1.8);
     sub.setAttribute('aria-label',T.sub);
     box.querySelector('.pk-skip').setAttribute('aria-label',T.skip);
-    box.querySelector('.pk-next').innerHTML=T.next+' &nbsp;&#8595;';
+    box.querySelector('.pk-next').innerHTML=T.next+'<svg viewBox="0 0 18 26" aria-hidden="true" style="display:block;width:18px;height:26px;margin:6px auto 0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M9 1.5v22.5M4 19l5 5 5-5"/></svg>';
     box.classList.remove('pk-waiting'); box.classList.add('pk-playing');
     setSound(); v.play();
     try{ localStorage.setItem('pkSnd',muted?'0':'1'); }catch(e){}
@@ -1902,7 +1905,35 @@ html:not(.pk-no-invite) .pk-snd:not(.is-on):not(.pk-voice) .pk-x{opacity:1!impor
 #pk-intro .pk-ctrl svg{width:30px!important;height:30px!important}
 #pk-intro .pk-skip svg{width:34px!important;height:34px!important}
 #pk-intro .pk-ctrl svg path{stroke-width:1.8!important}
-#pk-intro .pk-nextwrap{bottom:calc(92px + env(safe-area-inset-bottom))!important}</style><script>(function(){
+/* one way forward: the Dalej button, bottom centre, same place from the start of the film to the end; speaker alone in the corner */
+html body #pk-intro[id] button.pk-ctrl.pk-skip.pk-skip{display:none!important}
+#pk-intro button.pk-ctrl.pk-sound{right:6px!important}
+#pk-intro .pk-nextwrap{bottom:calc(22px + env(safe-area-inset-bottom))!important;transform:translate(-50%,0)!important}
+#pk-intro.pk-playing .pk-nextwrap,#pk-intro.pk-ended .pk-nextwrap{opacity:1!important;pointer-events:auto!important;transition:opacity .8s ease!important;transition-delay:0s!important}
+/* only one quiet word, bottom right: "dalej" / "continue"; no sound control on the intro (the saved sound choice is still respected) */
+html body #pk-intro[id] button.pk-ctrl.pk-sound{display:none!important}
+#pk-intro .pk-nextwrap{left:auto!important;right:0!important;bottom:calc(16px + env(safe-area-inset-bottom))!important;transform:none!important;padding:4px 10px;background:radial-gradient(closest-side,rgba(242,238,228,.92) 0,rgba(242,238,228,.8) 55%,rgba(242,238,228,0) 100%)}
+#pk-intro .pk-nextwrap button.pk-next,#pk-intro.pk-ended .pk-nextwrap button.pk-next{all:unset;box-sizing:border-box;display:inline-block!important;padding:14px 12px!important;background:none!important;border:0!important;animation:none!important;cursor:pointer;font-family:"Newsreader PK",Georgia,serif;font-style:normal;font-weight:600;font-size:26px;letter-spacing:.01em;text-transform:none;color:#A0520E;opacity:1;line-height:1;display:inline-flex!important;align-items:center}
+#pk-intro .pk-nextwrap button.pk-next:hover,#pk-intro .pk-nextwrap button.pk-next:focus-visible{background:none!important;color:#A0520E;opacity:1;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+#pk-intro .pk-nextwrap button.pk-next svg{display:block!important;width:18px!important;height:26px!important;margin:6px auto 0!important;vertical-align:0!important;stroke-width:1.8!important;transform:none!important}
+#pk-intro .pk-nextwrap button.pk-next{padding:8px 0!important}
+@media (min-width:900px){#pk-intro .pk-nextwrap button.pk-next{font-size:30px!important}#pk-intro .pk-nextwrap button.pk-next svg{width:21px!important;height:30px!important}#pk-intro .pk-nextwrap{right:14px!important;bottom:calc(20px + env(safe-area-inset-bottom))!important}}
+#pk-intro .pk-nextwrap{padding:8px 14px!important;background:radial-gradient(closest-side,rgba(242,238,228,.95) 0,rgba(242,238,228,.88) 60%,rgba(242,238,228,0) 100%)!important}
+/* "Dalej" with the thin arrow stacked below it; the intro flows down into the page: the drawing glides up, the homepage follows from below */
+#pk-intro .pk-nextwrap button.pk-next,#pk-intro.pk-ended .pk-nextwrap button.pk-next{display:inline-flex!important;flex-direction:column!important;align-items:center!important;line-height:1!important}
+#pk-intro .pk-nextwrap{bottom:calc(14px + env(safe-area-inset-bottom))!important}
+#pk-intro.pk-out{opacity:1!important;transform:translate3d(0,-100%,0);transition:transform .8s cubic-bezier(.65,0,.35,1)!important;pointer-events:none}
+html.pk-rising,html.pk-rising body{overflow:hidden!important;overscroll-behavior:none}
+html.pk-rising body>*:not(#pk-intro):not(script):not(style){animation:pkRise .8s cubic-bezier(.65,0,.35,1) both}
+@keyframes pkRise{from{transform:translate3d(0,100vh,0)}to{transform:none}}
+#pk-intro .pk-nextwrap,#pk-intro .pk-nextwrap button.pk-next{-webkit-tap-highlight-color:transparent!important}
+#pk-intro .pk-nextwrap button.pk-next:focus:not(:focus-visible){outline:none!important;box-shadow:none!important}
+#pk-intro .pk-nextwrap button.pk-next:focus-visible{outline:1.5px solid #A0520E!important;outline-offset:4px!important}
+/* gentle float of "Dalej" + arrow, same motion as the live button (pkbob), from the start of the film; stops on tap; off with reduced motion */
+html body #pk-intro[id] .pk-nextwrap button.pk-next{animation:pkbob 2.6s ease-in-out infinite!important}
+html body #pk-intro[id].pk-out .pk-nextwrap button.pk-next{animation:none!important}
+@media (prefers-reduced-motion:reduce){html body #pk-intro[id] .pk-nextwrap button.pk-next{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#pk-intro.pk-out{transform:none;opacity:0!important;transition:opacity .6s ease!important}html.pk-rising body>*:not(#pk-intro){animation:none!important}}</style><script>(function(){
   var d=document, h=d.documentElement, end=d.querySelector('.pk-home-end');
   if(!/^\/(en\/|pl\/|de\/)?(index\.html)?$/.test(location.pathname) || !end) return;
   var L={pl:'Zobacz intro',en:'Watch the intro',de:'Intro ansehen'}, lg=(h.lang||'pl').slice(0,2);
