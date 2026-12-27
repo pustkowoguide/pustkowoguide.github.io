@@ -1694,7 +1694,7 @@ roots.forEach(function(root){
       if(ABBR.test(before))continue;
       var c={node:node,at:m.index+1,words:words};
       if(words>26&&prev&&prev.words>=5){cut=prev;break;}
-      if(words>=12){cut=c;break;}
+      if(words>=12&&(prev||!/southern-route/.test(location.pathname))){cut=c;break;} /* 4.2: two sentences, as in PL */
       prev=c;
     }
     if(!cut)count+=t.split(/\s+/).filter(Boolean).length;
@@ -2184,7 +2184,7 @@ html body #main#main article.post .post__entry .pk-timeline .pk-year a::after{co
 .pk-timeline li:has(a:focus-visible){outline:2px solid #193f46;outline-offset:2px}
 /* bike routes: facts in a small table, stops in the same type as the rest */
 .pk-rt .pk-rf{margin:0 0 1.5em;font-family:"Libre Franklin",Arial,sans-serif;color:#193f46}
-html body #main#main article.post .post__entry .pk-rf table{width:100%;margin:0 0 12px!important;border-collapse:collapse;border:0!important;background:none!important;table-layout:auto}
+html body #main#main article.post .post__entry .pk-rf table{display:table!important;width:100%;margin:0 0 12px!important;border-collapse:collapse;border:0!important;background:none!important;table-layout:auto}
 html body #main#main article.post .post__entry .pk-rf :is(thead,tbody,tr,th,td){font-variation-settings:normal!important;border:0!important;background:none!important;text-align:left;vertical-align:baseline}
 html body #main#main article.post .post__entry .pk-rf thead th{padding:0 14px 6px 0!important;font:400 13px/1.3 "Libre Franklin",Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#5b6b67!important}
 html body #main#main article.post .post__entry .pk-rf tbody :is(th,td){padding:11px 14px 11px 0!important;border-top:1px solid rgba(25,63,70,.18)!important;font:400 15px/1.35 "Libre Franklin",Arial,sans-serif!important;color:#193f46!important}
@@ -2202,6 +2202,12 @@ html body #main#main article.post .post__entry .pk-rf p span{color:#5b6b67;margi
 .pk-rt .pk-rt-title,.pk-mot .pk-mot-title{font-family:"Fraunces PK",Georgia,serif!important}
 html body #main#main article.post .post__entry .pk-ext p.pk-kicker{font:600 17.6px/1.35 "Fraunces PK",Georgia,serif!important;letter-spacing:0!important;text-transform:none!important;margin-bottom:12px!important;color:#193f46!important}
 @media (max-width:480px){html body #main#main article.post .post__entry .pk-rf :is(thead th,tbody th,tbody td){padding-right:10px!important}html body #main#main article.post .post__entry .pk-rf tbody :is(th,td:nth-child(3)){font-size:14px!important}html body #main#main article.post .post__entry .pk-rf tbody td:nth-child(2){font-size:17px!important}}
+/* optional extension: set apart by the same dashed green line as on the map */
+html body #main#main article.post .post__entry .pk-ext{margin:38px 0 34px!important;padding:2px 0 2px 20px!important;background:repeating-linear-gradient(to bottom,#5a9e14 0 9px,transparent 9px 15px) 0 0/2px 100% no-repeat!important}
+html body #main#main article.post .post__entry .pk-ext>h3:first-child{margin-top:0!important;padding-top:0!important}
+html body #main#main article.post .post__entry .pk-ext>p:not(.pk-kicker){font-size:18px!important;line-height:1.7!important;margin-bottom:18px!important}
+html body #main#main article.post .post__entry .pk-ext>:last-child,html body #main#main article.post .post__entry .pk-ext>p:last-child:not(.pk-kicker){margin-bottom:0!important}
+@media (min-width:737px){html body #main#main article.post .post__entry .pk-ext{padding-left:28px!important}html body #main#main article.post .post__entry .pk-ext>p:not(.pk-kicker){font-size:20px!important;margin-bottom:24px!important}html body #main#main article.post .post__entry .pk-ext>p:last-child:not(.pk-kicker){margin-bottom:0!important}}
 /* sources: nothing follows this page, so no line above "previous" */
 html body #main article.post .pk-pagenav.pk-noline{border-top:0!important;margin-top:28px!important;padding-top:0!important}
 .pk-ar{display:inline-block!important;width:22px;height:9px;margin-left:.45em;vertical-align:.12em;fill:none;stroke:#a0520e;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s ease}
