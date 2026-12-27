@@ -1183,7 +1183,7 @@ pl:{stop:'Przystanek',opt:'Przystanek opcjonalny',sf:'Start i meta',go:'Przejdź
 var R={"41":{"gpx":{"en":"4.1_Western_Route.gpx","pl":"4.1_Trasa_zachodnia.gpx"},"ext":{"en":"Optional: Dziwnówek","pl":"Opcjonalnie: Dziwnówek"},"extKm":{"en":"+4 km there and back","pl":"+4 km tam i z powrotem"},"basic":"26 km","surface":null,"walk":true,"reserve":true,"rail":false,"alt":{"en":"Map of the 4.1 Western Route","pl":"Mapa trasy 4.1 Zachodniej"},"stops":[["S",{"en":["The pond",""],"pl":["Staw",""]},[91.57,14.06]],["1",{"en":["Hotel Gołębiewski","Above the Forest Canopy"],"pl":["Hotel Gołębiewski","Ponad linią lasu"]},[64.88,50.54]],["2",{"en":["Wapno/Kalkberg","Wapno/Kalkberg"],"pl":["Wapno/Kalkberg","Wapno/Kalkberg"]},[16.19,78.37]],["A",{"en":["A lighthouse built by dairy workers","lighthouse built by dairy"],"pl":["Latarnia zbudowana przez pracowników mleczarni","Latarnia zbudowana"]},[7.18,83.75]],["3",{"en":["The unspoilt beach","A Beach Without a Resort"],"pl":["Dzika plaża","Plaża bez kurortu"]},[29.54,59.08]],["4",{"en":["Klif w Łukęcinie","The Living Cliff"],"pl":["Klif w Łukęcinie","Żywy klif"]},[49.75,45.96]],["5",{"en":["Eva Braun’s house?","Eva Braun"],"pl":["Dom Evy Braun?","Dom Evy Braun"]},[58.9,40.01]],["6",{"en":["Smok teahouse","Enter the Dragon"],"pl":["Herbaciarnia Smok","Wejście Smoka"]},[67.92,33.82]]]},"42":{"gpx":{"en":"4.2_Southern_Route.gpx","pl":"4.2_Trasa_poludniowa.gpx"},"ext":{"en":"Optional: via Niczonów","pl":"Opcjonalnie: przez Niczonów"},"extKm":{"en":"+11 km","pl":"+11 km"},"basic":"13 km","surface":{"en":"Asphalt, gravel, sand, grass, cobbles, concrete slabs","pl":"Asfalt, szuter, piasek, trawa, bruk, betonowe płyty"},"walk":false,"reserve":false,"rail":true,"alt":{"en":"Map of the 4.2 Southern Route","pl":"Mapa trasy 4.2 Południowej"},"stops":[["S",{"en":["The pond",""],"pl":["Staw",""]},[43.31,18.2]],["1",{"en":["Pedunculate oak","Across Road No. 102"],"pl":["Dąb szypułkowy","Przez drogę nr 102"]},[43.07,26.8]],["2",{"en":["Dreżewo palace, behind the wall","The Palace Behind the Wall"],"pl":["Pałac w Dreżewie, za murem","Pałac za murem"]},[53.12,49.81]],["3",{"en":["Janowo Art Village","The Village That Took to the Stage"],"pl":["Wioska Artystyczna Janowo","Wieś, która wyszła na scenę"]},[51.01,65.68]],["A",{"en":["Old cemetery, Niczonów","old cemetery"],"pl":["Stary cmentarz w Niczonowie","Stary cmentarz"]},[64.97,86.91]],["B",{"en":["Lovers’ Trees","Stop B"],"pl":["Zakochane Drzewa","Przystanek B"]},[56.94,86.51]],["4",{"en":["Dreżewo palace from the south","Dreżewo from the Other Side"],"pl":["Pałac w Dreżewie od południa","Dreżewo z drugiej strony"]},[51.71,52.39]],["5",{"en":["Narrow-gauge viaduct","Between Palaces"],"pl":["Wiadukt kolei wąskotorowej","Między pałacami"]},[56.66,46.34]],["6",{"en":["Trzęsacz palace","The Palace Left Standing Alone"],"pl":["Pałac w Trzęsaczu","Pałac, który został sam"]},[54.7,9.75]],["7",{"en":["Old brickworks chimney","The Return"],"pl":["Komin dawnej cegielni","Z powrotem"]},[50.18,10.74]]]}};
 var RIP='<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#F2EEE4" stroke="#193F46" stroke-width="1.6"/><circle cx="15" cy="15" r="8.5" fill="none" stroke="#193F46" stroke-width="1.6"/><circle cx="15" cy="15" r="3.8" fill="#193F46"/></svg>';
 function ln(c,d,w){return '<svg width="34" height="10" aria-hidden="true"><line x1="3" y1="5" x2="31" y2="5" stroke="#fff" stroke-width="'+(w+3)+'" stroke-linecap="round"/><line x1="3" y1="5" x2="31" y2="5" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"'+(d?' stroke-dasharray="'+d+'"':'')+'/></svg>'}
-var DL='<svg width="16" height="16" aria-hidden="true"><path d="M8 2 V11 M4 7 L8 11 L12 7 M3 14 H13" stroke="#F2EEE4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var DL='<svg width="16" height="16" aria-hidden="true"><path d="M8 2 V11 M4 7 L8 11 L12 7 M3 14 H13" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 var entry=document.querySelector('article.post .post__entry')||document.body;
 function target(s){if(!s)return null;var low=s.toLowerCase().replace(/[’']/g,"'"),els=entry.querySelectorAll('h2,h3,p.pk-kicker');for(var i=0;i<els.length;i++){if(els[i].closest('.pk-rt'))continue;if(els[i].textContent.toLowerCase().replace(/[’']/g,"'").indexOf(low)>-1)return els[i]}return null}
 
@@ -1227,8 +1227,14 @@ roots.forEach(function(root){
  var XL=lang==='pl'?{t:'Czas jazdy (bez postojów)',c:'Trudność',k:'Otwórz w komoot ↗'}:{t:'Riding time (without stops)',c:'Difficulty',k:'Open in komoot ↗'};
  var SF=D.surface||(X&&X.surf);
  function stat(a,b){return '<div class="pk-rt-stat"><span>'+a+'</span><b>'+b+'</b></div>'}
- var info='<div class="pk-rt-info"><div class="pk-rt-stats">'+stat(T.basic,D.basic)+stat(D.ext[lang],D.extKm[lang])+(X?stat(XL.t,X.time[lang])+stat(XL.c,X.climb[lang]):'')+(SF?stat(T.surface,SF[lang]):'')+'</div><div style="display:flex;flex-wrap:wrap;gap:10px"><a class="pk-rt-gpx" href="'+D.gpx[lang]+'" download>'+DL+GT[0]+'</a><a class="pk-rt-gpx" href="'+GL[lang]+'" download>'+DL+GT[1]+'</a>'+(X?'<a class="pk-rt-gpx" href="'+X.km+'" target="_blank" rel="noopener">'+XL.k+'</a>':'')+'</div></div>';
- root.insertAdjacentHTML('beforeend',info);
+ var tm=(X?X.time[lang]:'').split(' \u00b7 '),t2=(/(?:ok\.|about) .*$/.exec(tm[1]||'')||[''])[0],pl=lang==='pl';
+ function gx(f,n){return '<a href="'+f+'" download aria-label="GPX: '+n+'">'+DL+'GPX</a>'}
+ function row(n,k,t,g){return '<tr><th scope="row">'+n+'</th><td>'+k+'</td><td>'+t+'</td><td>'+g+'</td></tr>'}
+ function fact(a,b){return b?'<p><span>'+a+'</span> '+b+'</p>':''}
+ var info='<div class="pk-rf"><table><thead><tr><th scope="col"></th><th scope="col">'+(pl?'Dystans':'Distance')+'</th><th scope="col" colspan="2">'+(pl?'Czas jazdy bez postoj\u00f3w':'Riding time without stops')+'</th></tr></thead><tbody>'+
+  row(T.basic,D.basic,tm[0],gx(D.gpx[lang],GT[0].slice(5)))+row(D.ext[lang].replace(/^[^:]*: /,'').replace(/^./,function(c){return c.toUpperCase()}).replace(/^Dziwn\u00f3wek$/,pl?'Z Dziwn\u00f3wkiem':'With Dziwn\u00f3wek'),D.extKm[lang].replace(/ (tam|there).*$/,''),t2,gx(GL[lang],GT[1].slice(5)))+'</tbody></table>'+
+  (X?fact(XL.c,X.climb[lang]):'')+(SF?fact(T.surface,SF[lang]):'')+(X?'<p><a class="pk-rf-km" href="'+X.km+'" target="_blank" rel="noopener">'+(pl?'Trasa w komoot':'Route on komoot')+'</a></p>':'')+'</div>';
+ map.insertAdjacentHTML('beforebegin',info);
 
  /* zoom and pan: on phones a wide map fills a taller window and can be dragged sideways */
  var MAX=4,moved=false,ratio=(+img.getAttribute('width')||4)/(+img.getAttribute('height')||3),Lw=0,Lh=0;
@@ -1670,7 +1676,7 @@ roots.forEach(function(root){
     host.appendChild(b);
   });
   /* 2. Long lead paragraph (phones only): keep the first 1-2 sentences orange, rest becomes normal text */
-  if(!window.matchMedia('(max-width:736px)').matches)return;
+  if(!window.matchMedia('(max-width:736px)').matches&&!/mialo-jezioro|had-a-lake/.test(location.pathname))return;
   var p=document.querySelector('article.post .post__entry>p:first-of-type');
   if(!p||/pod-powierzchnia|beneath-the-surface/.test(location.pathname))return;
   if(p.children.length===1&&p.firstElementChild.tagName==='SPAN'&&p.firstElementChild.textContent.trim()===p.textContent.trim()){
@@ -1693,7 +1699,7 @@ roots.forEach(function(root){
     }
     if(!cut)count+=t.split(/\s+/).filter(Boolean).length;
   }
-  if(!cut||cut.words>26)return;
+  if(!cut||cut.words>30)return;
   var total=p.textContent.trim().split(/\s+/).length;
   if(total-cut.words<8)return;
   var rest=cut.node.splitText(cut.at);rest.data=rest.data.replace(/^\s+/,'');
@@ -1740,7 +1746,7 @@ roots.forEach(function(root){
     v.querySelector('.pkv-close').addEventListener('click',close);
     v.querySelector('.pkv-prev').addEventListener('click',function(){go(-1);});
     v.querySelector('.pkv-next').addEventListener('click',function(){go(1);});
-    img.addEventListener('load',function(){base=null;measure();});
+    img.addEventListener('load',function(){base=null;measure();if(s>1){clamp();apply();}});
     stage.addEventListener('pointerdown',down);stage.addEventListener('pointermove',move);
     ['pointerup','pointercancel'].forEach(function(t){stage.addEventListener(t,up);});
     stage.addEventListener('wheel',function(e){if(!v.classList.contains('can-zoom'))return;e.preventDefault();zoomAt(s*(e.deltaY<0?1.15:1/1.15),e.clientX,e.clientY);},{passive:false});
@@ -1766,7 +1772,7 @@ roots.forEach(function(root){
   function close(){v.classList.remove('is-open','pkv-anim');v.setAttribute('aria-hidden','true');document.documentElement.style.overflow='';reset();
     setTimeout(function(){if(!v.classList.contains('is-open'))img.removeAttribute('src');},200);if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});}
   function go(d){if(list.length>1)show(idx+d);}
-  function measure(){if(!img.naturalWidth)return;var r=img.getBoundingClientRect();base={w:r.width/s,h:r.height/s};
+  function measure(){if(!img.naturalWidth)return;base={w:img.offsetWidth,h:img.offsetHeight};
     var natW=img.naturalWidth,fw=parseInt(list[idx]&&list[idx].getAttribute('width'))||0;
     if(/\.svg/i.test(img.src))natW=Math.max(natW,2400);
     maxS=Math.min(4,Math.max(natW,fw)*1.25/base.w);if(maxS<1.15)maxS=1;v.classList.toggle('can-zoom',maxS>1);}
@@ -1780,15 +1786,16 @@ roots.forEach(function(root){
     tx=px-(px-tx)*n/s;ty=py-(py-ty)*n/s;s=n;if(s<=1.01){s=1;tx=ty=0;}clamp();
     v.classList.toggle('pkv-ease',!!ease);apply();if(s>1)hires();}
   function down(e){pts[e.pointerId]={x:e.clientX,y:e.clientY};var k=Object.keys(pts);moved=false;
-    if(k.length===2){var a=pts[k[0]],b=pts[k[1]];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:s};pan=null;}
+    if(k.length===2){var a=pts[k[0]],b=pts[k[1]];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:s,x:(a.x+b.x)/2,y:(a.y+b.y)/2};pan=null;moved=true;}
     else{downAt={x:e.clientX,y:e.clientY,t:Date.now()};pan={x:e.clientX,y:e.clientY,tx:tx,ty:ty};}
     try{stage.setPointerCapture(e.pointerId);}catch(_){}}
   function move(e){if(!pts[e.pointerId])return;pts[e.pointerId]={x:e.clientX,y:e.clientY};var k=Object.keys(pts);
-    if(pinch&&k.length===2){var a=pts[k[0]],b=pts[k[1]];zoomAt(pinch.s*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,(a.x+b.x)/2,(a.y+b.y)/2);moved=true;return;}
+    if(pinch&&k.length===2){var a=pts[k[0]],b=pts[k[1]];var cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;tx+=cx-pinch.x;ty+=cy-pinch.y;pinch.x=cx;pinch.y=cy;zoomAt(pinch.s*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,cx,cy);moved=true;return;}
     if(pan&&downAt){var dx=e.clientX-downAt.x,dy=e.clientY-downAt.y;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;
       if(s>1){v.classList.remove('pkv-ease');tx=pan.tx+e.clientX-pan.x;ty=pan.ty+e.clientY-pan.y;clamp();apply();}}}
-  function up(e){var was=pts[e.pointerId];delete pts[e.pointerId];if(Object.keys(pts).length<2)pinch=null;
-    if(Object.keys(pts).length)return;var d=downAt;pan=null;downAt=null;if(!d||!was)return;
+  function up(e){var was=pts[e.pointerId];delete pts[e.pointerId];var left=Object.keys(pts);if(left.length<2)pinch=null;
+    /* one finger stays after a pinch: it goes on moving the picture */
+    if(left.length){if(left.length===1){var o=pts[left[0]];pan={x:o.x,y:o.y,tx:tx,ty:ty};downAt={x:o.x,y:o.y,t:0};moved=true;}return;}var d=downAt;pan=null;downAt=null;if(!d||!was)return;
     var dx=e.clientX-d.x,dy=e.clientY-d.y;
     if(s===1&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){go(dx<0?1:-1);return;}
     if(moved)return;
@@ -2175,6 +2182,28 @@ html body #main#main article.post .post__entry .pk-timeline .pk-year a::after{co
 .pk-timeline .pk-tl{transition:color .2s ease}
 .pk-timeline li:hover .pk-tl{color:#a0520e}
 .pk-timeline li:has(a:focus-visible){outline:2px solid #193f46;outline-offset:2px}
+/* bike routes: facts in a small table, stops in the same type as the rest */
+.pk-rt .pk-rf{margin:0 0 1.5em;font-family:"Libre Franklin",Arial,sans-serif;color:#193f46}
+html body #main#main article.post .post__entry .pk-rf table{width:100%;margin:0 0 12px!important;border-collapse:collapse;border:0!important;background:none!important;table-layout:auto}
+html body #main#main article.post .post__entry .pk-rf :is(thead,tbody,tr,th,td){font-variation-settings:normal!important;border:0!important;background:none!important;text-align:left;vertical-align:baseline}
+html body #main#main article.post .post__entry .pk-rf thead th{padding:0 14px 6px 0!important;font:400 13px/1.3 "Libre Franklin",Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#5b6b67!important}
+html body #main#main article.post .post__entry .pk-rf tbody :is(th,td){padding:11px 14px 11px 0!important;border-top:1px solid rgba(25,63,70,.18)!important;font:400 15px/1.35 "Libre Franklin",Arial,sans-serif!important;color:#193f46!important}
+html body #main#main article.post .post__entry .pk-rf tbody tr:last-child :is(th,td){border-bottom:1px solid rgba(25,63,70,.18)!important}
+html body #main#main article.post .post__entry .pk-rf tbody td:nth-child(2){font:500 19px/1.2 "Fraunces PK",Georgia,serif!important;white-space:nowrap}
+html body #main#main article.post .post__entry .pk-rf tbody td:nth-child(3){white-space:nowrap}
+html body #main#main article.post .post__entry .pk-rf tbody td:last-child{padding-right:0!important;text-align:right}
+html body #main#main article.post .post__entry .pk-rf a{display:inline-block;color:#a0520e!important;font:500 14px/1.3 "Libre Franklin",Arial,sans-serif!important;text-decoration:none!important;border:0!important;background:none!important;white-space:nowrap}
+html body #main#main article.post .post__entry .pk-rf a svg{display:inline-block!important;margin-right:5px;vertical-align:-2px}
+html body #main#main article.post .post__entry .pk-rf a:hover{color:#193f46!important}
+html body #main#main article.post .post__entry .pk-rf p{margin:0 0 5px!important;font:400 15px/1.5 "Libre Franklin",Arial,sans-serif!important;color:#193f46!important}
+html body #main#main article.post .post__entry .pk-rf p span{color:#5b6b67;margin-right:4px}
+.pk-rt .pk-rt-row,.pk-mot .pk-mot-row{font-family:"Newsreader PK",Georgia,serif}
+.pk-rt .pk-rt-row b,.pk-mot .pk-mot-row b{font-family:"Newsreader PK",Georgia,serif!important;font-variation-settings:"wght" 420!important}
+.pk-rt .pk-rt-title,.pk-mot .pk-mot-title{font-family:"Fraunces PK",Georgia,serif!important}
+html body #main#main article.post .post__entry .pk-ext p.pk-kicker{font:600 17.6px/1.35 "Fraunces PK",Georgia,serif!important;letter-spacing:0!important;text-transform:none!important;margin-bottom:12px!important;color:#193f46!important}
+@media (max-width:480px){html body #main#main article.post .post__entry .pk-rf :is(thead th,tbody th,tbody td){padding-right:10px!important}html body #main#main article.post .post__entry .pk-rf tbody :is(th,td:nth-child(3)){font-size:14px!important}html body #main#main article.post .post__entry .pk-rf tbody td:nth-child(2){font-size:17px!important}}
+/* sources: nothing follows this page, so no line above "previous" */
+html body #main article.post .pk-pagenav.pk-noline{border-top:0!important;margin-top:28px!important;padding-top:0!important}
 .pk-ar{display:inline-block!important;width:22px;height:9px;margin-left:.45em;vertical-align:.12em;fill:none;stroke:#a0520e;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s ease}
 html body #main#main article.post .post__entry .pk-lkbox{display:block!important;margin:1.9em 0 2em!important;padding:0!important;border:0!important;line-height:1.3!important}
 html body #main#main article.post .post__entry .pk-lk{display:flex!important;align-items:center;gap:18px;width:fit-content;max-width:100%}
@@ -2261,6 +2290,8 @@ html.pk-mapfs-open #pk-wayback{display:none}
 
   D.addEventListener('click',function(e){
     var a=e.target.closest&&e.target.closest('a[href]');
+    /* bike routes: from a stop on the map to its text */
+    if(a&&a.classList.contains('pk-rt-read')&&e.defaultPrevented){ jump(a,1); return; }
     if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.id==='pk-wayback') return;
     if(a.target&&a.target!=='_self'||a.host!==location.host) return;
     if(a.pathname===here){ if(a.closest('.pk-timeline')&&a.hash&&D.getElementById(a.hash.slice(1))) jump(a); return; }
@@ -2281,9 +2312,9 @@ html.pk-mapfs-open #pk-wayback{display:none}
 
   /* from the timeline to a paragraph on the same page and back */
   var loc=null, W=null;
-  function jump(a){
-    loc={a:a,h:a.hash,y:a.getBoundingClientRect().top,n:location.hash===a.hash?0:1};
-    way(); W.hidden=false; name(EN?'Back to the timeline':'Wr\u00f3\u0107 do osi czasu'); W.pkShow();
+  function jump(a,map){
+    loc={a:a,h:a.hash,y:a.getBoundingClientRect().top,n:map||location.hash===a.hash?0:1};
+    way(); W.hidden=false; name(map?(EN?'Back to the map':'Wr\u00f3\u0107 do mapy'):EN?'Back to the timeline':'Wr\u00f3\u0107 do osi czasu'); W.pkShow();
   }
   function jumpBack(){
     var o=loc, stop=false; loc=null;
@@ -2327,43 +2358,46 @@ html.pk-mapfs-open #pk-wayback{display:none}
     fix(); [100,300,600,1000,1600,2400].forEach(function(t){setTimeout(fix,t);});
   }
 
-  /* small button: fades away while reading down or after 6 seconds, comes back on the way up and at the end of the page,
-     never lies on a link or button; on the map page it sits in the empty corner of the map */
+  /* small button: fades away while reading down (or after 6 seconds if nobody scrolls), comes back on every scroll up
+     and stays until the next scroll down; it moves aside for links and buttons; on the map page it sits in the corner of the map */
   function button(w,map){
     var col=D.querySelector('article.post .post__entry')||D.querySelector('article.post'), inner=D.querySelector('#main > .inner');
-    var last=null, t0=Date.now(), want=true, rm=0, wasEnd=false, tm=null, ty=null;
+    var top=window.scrollY, low=top, t0=Date.now(), want=true, rm=0, wasEnd=false, tm=null, ty=null, at=18, user=false;
     if(!map&&inner) inner.style.paddingBottom=(parseFloat(getComputedStyle(inner).paddingBottom)||0)+70+'px';
     function place(){
-      var ok=true;
-      if(!map){
+      if(!map&&want){
         w.style.left=Math.max(16,Math.round(col?col.getBoundingClientRect().left:20))+'px';
         var ww=w.offsetWidth, x=parseFloat(w.style.left), H=window.innerHeight;
-        var hits=[].map.call(D.querySelectorAll('a[href],button,summary,input,.pk-character'),function(e){return e===w?null:e.getBoundingClientRect();}).filter(function(r){
-          return r&&r.width&&r.height&&r.right>x-6&&r.left<x+ww+6&&r.bottom>H-260&&r.top<H;
+        var hits=[].map.call(D.querySelectorAll('a[href],button,summary,input,.pk-character'),function(e){return e===w||w.contains(e)?null:e.getBoundingClientRect();}).filter(function(r){
+          return r&&r.width&&r.height&&r.right>x-6&&r.left<x+ww+6&&r.bottom>H*.35&&r.top<H;
         });
-        ok=[18,64,110,156,202].some(function(o){
-          var b=H-o, a=b-36;
-          if(hits.some(function(r){return r.bottom>a-6&&r.top<b+6;})) return false;
-          w.style.bottom='calc('+o+'px + env(safe-area-inset-bottom,0px))'; return true;
-        });
+        var free=function(o){var b=H-o, a=b-36; return !hits.some(function(r){return r.bottom>a-6&&r.top<b+6;});};
+        if(at!==18&&free(18)) at=18;
+        else if(!free(at)){ var o=18; while(o<H*.6&&!free(o)) o+=8; at=free(o)?o:18; }
+        w.style.bottom='calc('+at+'px + env(safe-area-inset-bottom,0px))';
       }
-      w.classList.toggle('is-off',!(want&&ok));
+      w.classList.toggle('is-off',!want);
     }
     function hide(){want=false;clearTimeout(tm);place();}
-    function show(){
+    function show(stay){
       want=true; clearTimeout(tm);
-      tm=setTimeout(function f(){ if(w.matches(':hover,:focus')) tm=setTimeout(f,2000); else hide(); },6000);
+      if(!stay) tm=setTimeout(function f(){ if(w.matches(':hover,:focus')) tm=setTimeout(f,2000); else hide(); },6000);
       place();
     }
     function onScroll(){
       rm=0; var y=window.scrollY, end=D.documentElement.scrollHeight-window.innerHeight-y<40;
-      if(last===null||Date.now()-t0<800) last=y;
-      else if(y<last-8||(end&&!wasEnd&&!map)){last=y;show();}
-      else if(y>last+40){last=y;hide();}
-      else if(want) place();
+      if(Date.now()-t0<(user?0:3000)){top=low=y;} /* the page is still moving by itself */
+      else {
+        top=Math.min(top,y); low=Math.max(low,y);
+        if(y<low-5){low=top=y;show(true);}
+        else if(end&&!wasEnd&&!map){low=top=y;show(true);}
+        else if(y>top+24&&!end){low=top=y;hide();}
+        else if(want) place();
+      }
       wasEnd=end;
     }
     window.addEventListener('scroll',function(){if(!rm) rm=requestAnimationFrame(onScroll);},{passive:true});
+    ['wheel','touchmove','keydown','mousedown'].forEach(function(n){window.addEventListener(n,function(){user=true;},{passive:true});});
     /* at the very top there is nothing to scroll: the same movement still brings it back */
     window.addEventListener('wheel',function(e){if(e.deltaY<0&&window.scrollY<2) show();},{passive:true});
     window.addEventListener('touchstart',function(e){ty=e.touches.length===1?e.touches[0].clientY:null;},{passive:true});
@@ -2371,7 +2405,7 @@ html.pk-mapfs-open #pk-wayback{display:none}
     D.addEventListener('keydown',function(e){if(e.key==='Tab') show();});
     window.addEventListener('resize',place); window.addEventListener('load',place);
     if(!map&&window.ResizeObserver) new ResizeObserver(function(){if(want) place();}).observe(D.body);
-    w.pkShow=function(){t0=Date.now()+1200;show();};
+    w.pkShow=function(){t0=Date.now();user=false;show();};
     setTimeout(place,1500); show();
   }
 
@@ -2440,6 +2474,7 @@ html.pk-mapfs-open #pk-wayback{display:none}
 
   function start(){
     spots(); place();
+    var pn=/zrodla-i-materialy|sources-and-materials/.test(here)&&D.querySelector('.pk-pagenav'); if(pn) pn.classList.add('pk-noline');
     [].forEach.call(D.querySelectorAll('p.pk-storylink'),function(p){
       var a=p.querySelector('a[href]'); if(!a) return;
       var h=a.getAttribute('href'), t=a.textContent.replace(/\s*\u2192\s*$/,'').trim(), k=p.textContent.replace(a.textContent,'').trim().replace(/:$/,'');
