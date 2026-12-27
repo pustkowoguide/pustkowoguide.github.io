@@ -2208,6 +2208,14 @@ html body #main#main article.post .post__entry .pk-ext>h3:first-child{margin-top
 html body #main#main article.post .post__entry .pk-ext>p:not(.pk-kicker){font-size:18px!important;line-height:1.7!important;margin-bottom:18px!important}
 html body #main#main article.post .post__entry .pk-ext>:last-child,html body #main#main article.post .post__entry .pk-ext>p:last-child:not(.pk-kicker){margin-bottom:0!important}
 @media (min-width:737px){html body #main#main article.post .post__entry .pk-ext{padding-left:28px!important}html body #main#main article.post .post__entry .pk-ext>p:not(.pk-kicker){font-size:20px!important;margin-bottom:24px!important}html body #main#main article.post .post__entry .pk-ext>p:last-child:not(.pk-kicker){margin-bottom:0!important}}
+/* komoot: small quiet button */
+html body #main#main article.post .post__entry .pk-rf a.pk-rf-km{display:inline-block!important;text-align:center;margin-top:10px!important;padding:10px 17px!important;border:1px solid rgba(160,82,14,.55)!important;border-radius:999px!important;font:500 14.5px/1.3 "Libre Franklin",Arial,sans-serif!important;transition:background .2s ease,color .2s ease}
+html body #main#main article.post .post__entry .pk-rf a.pk-rf-km:is(:hover,:focus-visible){background:#a0520e!important;border-color:#a0520e!important;color:#f2eee4!important}
+/* same text size and line spacing on every page, amber first paragraph included */
+html body #main#main article.post .post__entry>p:first-of-type:not([class]),html body #main#main article.post .post__entry .pk-wz-intro,html body #main#main article.post .post__entry :is(#pk-about,#pk-contact)>p:not([class]){line-height:1.7!important}
+html body #main#main article.post .post__entry :is(#pk-about,#pk-contact)>p:not([class]){font-size:20px!important}
+html body #main#main article.post .post__entry .pk-mot-intro{color:#a0520e!important}
+@media (max-width:736px){html body #main#main article.post .post__entry :is(#pk-about,#pk-contact)>p:not([class]){font-size:18px!important}}
 /* sources: nothing follows this page, so no line above "previous" */
 html body #main article.post .pk-pagenav.pk-noline{border-top:0!important;margin-top:28px!important;padding-top:0!important}
 .pk-ar{display:inline-block!important;width:22px;height:9px;margin-left:.45em;vertical-align:.12em;fill:none;stroke:#a0520e;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s ease}
