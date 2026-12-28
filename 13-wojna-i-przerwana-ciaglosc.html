@@ -1224,7 +1224,7 @@ roots.forEach(function(root){
  var GL={"41":{"en":"4.1_Western_Route_long.gpx","pl":"4.1_Trasa_zachodnia_dluga.gpx"},"42":{"en":"4.2_Southern_Route_long.gpx","pl":"4.2_Trasa_poludniowa_dluga.gpx"}}[id];
  var GT=lang==='pl'?['GPX: pętla podstawowa','GPX: pętla długa']:['GPX: basic loop','GPX: long loop'];
  var X={"41":{"time":{"en":"about 2 h · with Dziwnówek about 2 h 15 min","pl":"ok. 2 h · z Dziwnówkiem ok. 2 h 15 min"},"climb":{"en":"Moderate: flat, but sandy and forest sections","pl":"Średnia: płasko, ale piaszczyste i leśne odcinki"},"surf":{"en":"Forest tracks, asphalt, gravel; short sandy sections where you may need to push","pl":"Leśne drogi, asfalt, szuter; krótkie piaszczyste odcinki, na których czasem trzeba prowadzić rower"},"km":"https://www.komoot.com/tour/3405440250"},"42":{"time":{"en":"about 1 h · via Niczonów about 1 h 45 min","pl":"ok. 1 h · przez Niczonów ok. 1 h 45 min"},"climb":{"en":"Moderate: flat, but cobbles, sand and grass in places","pl":"Średnia: płasko, ale miejscami bruk, piasek i trawa"},"surf":null,"km":"https://www.komoot.com/tour/3405444361"}}[id];
- var XL=lang==='pl'?{t:'Czas jazdy (bez postojów)',c:'Trudność',k:'Otwórz w komoot ↗'}:{t:'Riding time (without stops)',c:'Difficulty',k:'Open in komoot ↗'};
+ var XL=lang==='pl'?{t:'Czas jazdy (bez postojów)',c:'Trudność',k:'Otwórz w Komoot ↗'}:{t:'Riding time (without stops)',c:'Difficulty',k:'Open in Komoot ↗'};
  var SF=D.surface||(X&&X.surf);
  function stat(a,b){return '<div class="pk-rt-stat"><span>'+a+'</span><b>'+b+'</b></div>'}
  var tm=(X?X.time[lang]:'').split(' \u00b7 '),t2=(/(?:ok\.|about) .*$/.exec(tm[1]||'')||[''])[0],pl=lang==='pl';
@@ -1233,7 +1233,7 @@ roots.forEach(function(root){
  function fact(a,b){return b?'<p><span>'+a+'</span> '+b+'</p>':''}
  var info='<div class="pk-rf"><table><thead><tr><th scope="col"></th><th scope="col">'+(pl?'Dystans':'Distance')+'</th><th scope="col" colspan="2">'+(pl?'Czas jazdy bez postoj\u00f3w':'Riding time without stops')+'</th></tr></thead><tbody>'+
   row(T.basic,D.basic,tm[0],gx(D.gpx[lang],GT[0].slice(5)))+row(D.ext[lang].replace(/^[^:]*: /,'').replace(/^./,function(c){return c.toUpperCase()}).replace(/^Dziwn\u00f3wek$/,pl?'Z Dziwn\u00f3wkiem':'With Dziwn\u00f3wek'),D.extKm[lang].replace(/ (tam|there).*$/,''),t2,gx(GL[lang],GT[1].slice(5)))+'</tbody></table>'+
-  (X?fact(XL.c,X.climb[lang]):'')+(SF?fact(T.surface,SF[lang]):'')+(X?'<p><a class="pk-rf-km" href="'+X.km+'" target="_blank" rel="noopener">'+(pl?'Trasa w komoot':'Route on komoot')+'</a></p>':'')+'</div>';
+  (X?fact(XL.c,X.climb[lang]):'')+(SF?fact(T.surface,SF[lang]):'')+(X?'<p><a class="pk-rf-km" href="'+X.km+'" target="_blank" rel="noopener">'+(pl?'Trasa w Komoot':'Route on Komoot')+'</a></p>':'')+'</div>';
  map.insertAdjacentHTML('beforebegin',info);
 
  /* zoom and pan: on phones a wide map fills a taller window and can be dragged sideways */
