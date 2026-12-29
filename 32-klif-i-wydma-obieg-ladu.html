@@ -521,6 +521,16 @@ html { scroll-behavior: smooth; }</style><nav id="pk-toc" aria-label="Na tej str
     if (clean(a.href) === here) a.classList.add('pk-current');
   });
 });</script><script>document.addEventListener('DOMContentLoaded', function () {
+  /* figure.pk-tel-nizej: on phones it sits below the paragraph that follows it */
+  var phone = window.matchMedia('(max-width:979px)');
+  document.querySelectorAll('.post__entry > figure.pk-tel-nizej').forEach(function (f) {
+    var p = f.nextElementSibling;
+    if (!p || p.tagName !== 'P') return;
+    function place() { if (phone.matches) p.after(f); else p.before(f); }
+    place();
+    phone.addEventListener('change', place);
+  });
+});</script><script>document.addEventListener('DOMContentLoaded', function () {
   var defaults = ['Rysunek', 'Zdjęcie 1933', 'Zdjęcie 2021'];
   document.querySelectorAll('.pk-timeswitch').forEach(function (fig) {
     var labels = fig.dataset.labels ? fig.dataset.labels.split('|') : defaults;
@@ -727,6 +737,24 @@ html.pk-lock,html.pk-lock body{overflow:hidden}</style><script>(function(){
 
   var v=box.querySelector('.pk-main'), lp=box.querySelector('.pk-loop'), snd=box.querySelector('.pk-sound'), sub=box.querySelector('.pk-sub');
   var muted=false, endShown=false, looping=false, prestarted=false, leaving=false;
+  /* film and loop as loud as the pages. iPhone ignores volume, so there the sound goes through Web Audio, but only once that is really running */
+  var FV=0.65, FL=0.83, roV=false, wa=null;
+  try{ v.volume=0.5; roV=v.volume!==0.5; v.volume=FV; }catch(e){}
+  function filmLevel(){
+    if(!roV||wa) return;
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext, ac=new AC();
+      var link=function(){
+        if(wa||ac.state!=='running'||box.classList.contains('pk-out')) return;
+        var g=ac.createGain(); g.connect(ac.destination);
+        [[v,FV],[lp,FL]].forEach(function(x){ var e=ac.createGain(); e.gain.value=x[1]; ac.createMediaElementSource(x[0]).connect(e); e.connect(g); });
+        wa={ac:ac,g:g};
+      };
+      var r=ac.resume&&ac.resume(); if(r&&r.then) r.then(link,function(){});
+      link();
+      document.addEventListener('visibilitychange',function(){ if(!document.hidden&&wa&&ac.state!=='running'&&ac.state!=='closed') ac.resume().catch(function(){}); });
+    }catch(e){}
+  }
   try{ var pkS=localStorage.getItem('pkSnd'); muted=pkS?pkS==='0':sessionStorage.getItem('pkMuted')==='1'; }catch(e){}
   lp.muted=true; var pr=lp.play(); if(pr&&pr.catch) pr.catch(function(){});
 
@@ -760,7 +788,7 @@ html.pk-lock,html.pk-lock body{overflow:hidden}</style><script>(function(){
     looping=true;
     box.classList.remove('pk-playing');
     lp.volume=0; lp.muted=muted;
-    var k=0, up=setInterval(function(){ k++; lp.volume=Math.min(1,k/10); if(k>=10) clearInterval(up); },60);
+    var k=0, up=setInterval(function(){ k++; lp.volume=FL*Math.min(1,k/10); if(k>=10) clearInterval(up); },60);
   }
   function leave(){
     if(leaving||box.classList.contains('pk-out')) return;
@@ -775,11 +803,10 @@ html.pk-lock,html.pk-lock body{overflow:hidden}</style><script>(function(){
     if(roVol){
       /* iPhone: volume cannot be changed, so fade the sound out with Web Audio */
       try{
-        var AC=window.AudioContext||window.webkitAudioContext, ac=new AC(), g=ac.createGain();
-        g.connect(ac.destination);
-        [v,lp].forEach(function(el){ try{ ac.createMediaElementSource(el).connect(g); }catch(e){} });
+        var AC=window.AudioContext||window.webkitAudioContext, ac=wa?wa.ac:new AC(), g=wa?wa.g:ac.createGain(), g0=wa?1:FV;
+        if(!wa){ g.connect(ac.destination); [v,lp].forEach(function(el){ try{ ac.createMediaElementSource(el).connect(g); }catch(e){} }); }
         if(ac.resume) ac.resume();
-        g.gain.setValueAtTime(1,ac.currentTime);
+        g.gain.setValueAtTime(g0,ac.currentTime);
         g.gain.linearRampToValueAtTime(0,ac.currentTime+12);
       }catch(e){}
       setTimeout(function(){ v.pause(); lp.pause(); },12000);
@@ -807,7 +834,7 @@ html.pk-lock,html.pk-lock body{overflow:hidden}</style><script>(function(){
     box.querySelector('.pk-skip').setAttribute('aria-label',T.skip);
     box.querySelector('.pk-next').innerHTML=T.next+'<svg viewBox="0 0 18 26" aria-hidden="true" style="display:block;width:18px;height:26px;margin:6px auto 0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M9 1.5v22.5M4 19l5 5 5-5"/></svg>';
     box.classList.remove('pk-waiting'); box.classList.add('pk-playing');
-    setSound(); v.play();
+    setSound(); v.play(); filmLevel();
     try{ localStorage.setItem('pkSnd',muted?'0':'1'); }catch(e){}
     setTimeout(function(){ lp.pause(); try{ lp.currentTime=Math.max(0,(lp.duration||12.667)-1.0); }catch(e){} },1500);
   }
@@ -1365,7 +1392,12 @@ roots.forEach(function(root){
     return off;
   }
   /* one level for all backgrounds; Jak czytać + Pustkowo dziś stay at half; ch1 file is quieter, so a bit more */
-  var ctx=null, VOL=/\/(jak-czytac|how-to-read)-pustkowo|2-pustkowo-dzis|pustkowo-today/.test(location.pathname)?0.3:(/1-pustkowo-dawniej|pustkowo-a-history|11-dawna-wies|11-the-old-village/.test(location.pathname)?0.9:0.6), ctxTap=false;
+  /* one loudness for every page: LEV lifts or lowers each recording so that all of them play equally loud (-36.5 LUFS). To change the whole site, change VOL (0.4 now) */
+  var ctx=null, VOL=0.4, ctxTap=false;
+  var LEV={'ch1':1.58,'ch1-4':1.01,'ch1-5':1.04,'ch2':0.97,'ch3':0.98,'ch3-1':1.00,'ch3-2':1.00,'ch3-3':0.98,'ch3-4':0.98,'ch3-5':1.00,'ch3-6':0.98,'ch4':1.07,'intro':0.93};
+  /* chapter 3 pages: two recordings together, so each one is lower */
+  var MIX=0.87;
+  function pkLev(s){ return LEV[(s||'').split('/').pop().replace('-ambient.mp3','')]||1; }
   function pkCtx(tap){
     try{ ctx=ctx||new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; }
     if(tap) ctxTap=true;
@@ -1475,8 +1507,8 @@ roots.forEach(function(root){
     if(src){
       amb=new PkLoop(src);
       /* chapter 3 pages: the chapter 3 sound carries on underneath, the page's own sound sits quieter on top */
-      if(!v&&/ch3-\d-ambient/.test(src)&&!/\/1[1-7]-/.test(location.pathname)){ amb.k=0.6; amb.bed=new PkLoop(src.replace(/ch3-\d-ambient/,'ch3-ambient')); }
-      else if(!v&&/ch3-1-ambient/.test(src)) amb.k=0.75;
+      amb.k=pkLev(src);
+      if(!v&&/ch3-\d-ambient/.test(src)&&!/\/1[1-7]-/.test(location.pathname)){ amb.k*=0.6*MIX; amb.bed=new PkLoop(src.replace(/ch3-\d-ambient/,'ch3-ambient')); amb.bed.k=pkLev('ch3')*MIX; }
     }
     var b=document.createElement('button');
     b.type='button'; b.className='pk-snd'; b.innerHTML=SVG;
@@ -1546,16 +1578,17 @@ roots.forEach(function(root){
       if(!handed&&amb&&amb.a[amb.i].currentTime<1){
         handed=true;
         var pv=null; try{ pv=JSON.parse(sessionStorage.getItem('pkAmb')||'null'); }catch(e){}
-        if(pv&&pv.v>0.05&&Date.now()-pv.at<60000){
+        if(pv&&pv.v>0.03&&Date.now()-pv.at<60000){
           var dt=(Date.now()-pv.at)/1000, gone=[];
           (pv.l||[{s:pv.s,t:pv.t}]).forEach(function(o){
             if(pkName(o.s)===pkName(amb.a[0].src)) amb.a[0].currentTime=o.t+dt;
             else if(amb.bed&&pkName(o.s)===pkName(amb.bed.a[0].src)){ amb.bed.a[0].currentTime=o.t+dt; amb.holdV=Math.min(VOL,pv.v); amb.holdUntil=Date.now()+3500; }
-            else gone.push(o);
+            /* the train stays on its own page: it does not play on into the next one */
+            else if(!/ch1-5-ambient/.test(o.s)) gone.push(o);
           });
           if(gone.length){
             var o0=Math.min(VOL,pv.v), k=0, ft=null;
-            var olds=gone.map(function(o){ var x=new PkLoop(o.s); x.a[0].currentTime=o.t+dt; x.lv=(o.lv!=null?Math.min(o0,o.lv):o0); x.volume=x.lv; return x; });
+            var olds=gone.map(function(o){ var x=new PkLoop(o.s); x.a[0].currentTime=o.t+dt; x.lv=(o.lv!=null?o.lv:o0); x.volume=x.lv; return x; });
             olds.forEach(function(x){ var op=x.play(); if(op&&op.catch) op.catch(function(){ handed=false; xUntil=0; clearInterval(ft); olds.forEach(function(y){ y.pause(); }); }); });
             ft=setInterval(function(){ k++; olds.forEach(function(x){ x.volume=x.lv*(1-k/120); }); if(k>=120){ clearInterval(ft); olds.forEach(function(x){ x.pause(); }); } },50);
             oldOff=function(){ clearInterval(ft); var n=0, q=setInterval(function(){ n++; olds.forEach(function(x){ x.volume=x.volume*0.7; if(n>=10) x.pause(); }); if(n>=10) clearInterval(q); },50); };
