@@ -976,22 +976,7 @@ var tx=function(o){return o[lang]||o.en};
 
 var root=document.querySelector('.pk-mot');
 
-/* ===== CHAPTER PAGES: "On the map" line ===== */
-if(!root){
- var file=location.pathname.split('/').pop().replace(/\.html$/,'');
- var key=null;Object.keys(CH).forEach(function(k){if(CH[k][lang][1]===file)key=k});
- var entry=document.querySelector('article.post .post__entry');
- if(!key||!entry)return;
- var items=[];
- P.forEach(function(p){if(p[5]===key)items.push({x:p[2],y:p[3],id:'p'+p[0],n:p[0],gone:p[4],g:p[1],title:tx(p[6])})});
- var ZC={dunes:[35,16],oldforest:[52,24],youngforest:[70,30],meadows:[76,55]};
- Z.forEach(function(z){if(z[1]===key)items.push({x:ZC[z[0]][0],y:ZC[z[0]][1],id:z[0],n:'',g:'n',title:tx(z[2])})});
- if(!items.length)return;
- var box=document.createElement('p');window.pkMapLinks(box,items,t.onmap,t.page);
- var nav=entry.querySelector('.pk-pagenav');
- if(nav)entry.insertBefore(box,nav);else entry.appendChild(box);
- return;
-}
+if(!root)return;
 
 /* ===== MAP PAGE ===== */
 var olw=root.querySelector('.pk-mot-listwrap');if(olw&&!olw.querySelector('.pk-mot-more'))olw.remove();
@@ -1330,18 +1315,19 @@ roots.forEach(function(root){
   var on=false; try{var pkS=localStorage.getItem('pkSnd'); on=pkS?pkS==='1':sessionStorage.getItem('pkSound')==='1';}catch(e){}
   /* remembered 'on': start now, or at the first tap if the browser blocks sound */
   function pkOnTap(fn,ok){
-    var evs=['click','touchend','keydown','pointerup'], busy=false;
+    var evs=['click','touchend','keydown','pointerup'];
     function off(){ evs.forEach(function(n){document.removeEventListener(n,h,true);}); }
     function h(e){
-      if(busy||(e.target&&e.target.closest&&e.target.closest('.pk-snd,.pk-character'))) return;
-      busy=true; fn();
-      setTimeout(function(){ busy=false; if(!ok||ok()) off(); },600);
+      if(e.target&&e.target.closest&&e.target.closest('.pk-snd,.pk-character')) return;
+      if(ok&&ok()){ off(); return; }
+      fn();
+      setTimeout(function(){ if(!ok||ok()) off(); },600);
     }
     evs.forEach(function(n){document.addEventListener(n,h,true);});
     return off;
   }
   /* one level for all backgrounds; Jak czytać + Pustkowo dziś stay at half; ch1 file is quieter, so a bit more */
-  var ctx=null, VOL=/(jak-czytac|how-to-read)-pustkowo|2-pustkowo-dzis|pustkowo-today/.test(location.pathname)?0.3:(/1-pustkowo-dawniej|pustkowo-a-history|11-dawna-wies|11-the-old-village/.test(location.pathname)?0.9:0.6), ctxTap=false;
+  var ctx=null, VOL=/\/(jak-czytac|how-to-read)-pustkowo|2-pustkowo-dzis|pustkowo-today/.test(location.pathname)?0.3:(/1-pustkowo-dawniej|pustkowo-a-history|11-dawna-wies|11-the-old-village/.test(location.pathname)?0.9:0.6), ctxTap=false;
   function pkCtx(tap){
     try{ ctx=ctx||new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; }
     if(tap) ctxTap=true;
@@ -1354,6 +1340,10 @@ roots.forEach(function(root){
   document.addEventListener('visibilitychange',function(){ if(!document.hidden&&ctx&&ctxTap&&ctx.state!=='running'&&ctx.resume) ctx.resume().catch(function(){}); });
   /* chapters without a strip: page file and its soundscape */
   var PAGE={
+    '12-kiedy-pustkowo-stalo-sie-letniskiem':'media/files/ch3-1-ambient.mp3',
+    '15-kolejka-ktora-laczyla-pustkowo-ze-swiatem':'media/files/ch1-5-ambient.mp3',
+    '16-powrot-letniska':'media/files/ch3-1-ambient.mp3',
+    '17-co-pozostalo-w-krajobrazie':'media/files/ch3-4-ambient.mp3',
     'pustkowo-a-history-of-many-beginnings':'media/files/ch1-ambient.mp3',
         '1-pustkowo-dawniej-historia-wielu-poczatkow':'media/files/ch1-ambient.mp3',
     'how-to-read-pustkowo':'media/files/intro-ambient.mp3',
@@ -1447,7 +1437,8 @@ roots.forEach(function(root){
     if(src){
       amb=new PkLoop(src);
       /* chapter 3 pages: the chapter 3 sound carries on underneath, the page's own sound sits quieter on top */
-      if(!v&&/ch3-\d-ambient/.test(src)){ amb.k=0.6; amb.bed=new PkLoop(src.replace(/ch3-\d-ambient/,'ch3-ambient')); }
+      if(!v&&/ch3-\d-ambient/.test(src)&&!/\/1[1-7]-/.test(location.pathname)){ amb.k=0.6; amb.bed=new PkLoop(src.replace(/ch3-\d-ambient/,'ch3-ambient')); }
+      else if(!v&&/ch3-1-ambient/.test(src)) amb.k=0.75;
     }
     var b=document.createElement('button');
     b.type='button'; b.className='pk-snd'; b.innerHTML=SVG;
@@ -1463,10 +1454,17 @@ roots.forEach(function(root){
         s.connect(an); an.connect(ctx.destination);
       }catch(e){an=null;}
     }
+    /* is the background really playing? The browser can stop it from outside (going back to a page, a call, a locked phone) */
+    function live(){ return !amb.paused&&!amb.a[amb.i].paused&&(!amb.gn||ctx.state==='running'); }
+    function lvl(){ return speaking?VOL*0.25:VOL; }
+    function wake(ms){
+      if(!on||!amb||atEnd||armed||live()) return;
+      amb.volume=0; fadeAmb(lvl(),ms||2500);
+    }
     function fadeAmb(to,ms){
       if(!amb) return;
       clearInterval(fadeT); fadeT=null;
-      if(to>0&&amb.paused){ var p=amb.play(); if(p&&p.catch) p.catch(function(){ clearInterval(fadeT); fadeT=null; amb.volume=0; if(on) armTap(); }); }
+      if(to>0&&!live()){ if(!amb.paused) amb.pause(); if(ctx&&ctxTap) pkCtx(); var p=amb.play(); if(p&&p.catch) p.catch(function(){ clearInterval(fadeT); fadeT=null; amb.volume=0; if(on) armTap(); }); }
       var from=amb.volume, steps=Math.max(1,Math.round(ms/50)), k=0;
       fadeT=setInterval(function(){
         k++; amb.volume=Math.max(0,Math.min(1,from+(to-from)*k/steps));
@@ -1474,7 +1472,7 @@ roots.forEach(function(root){
       },50);
       go();
     }
-    var armed=false;
+    var armed=false, speaking=false;
     function armTap(){
       if(armed) return; armed=true; waiting=true;
       pkOnTap(function(){
@@ -1533,12 +1531,24 @@ roots.forEach(function(root){
       if(!amb) return;
       var l=[amb].concat(amb.bed?[amb.bed]:[]).map(function(m){ var el=m.a[m.i]; return {s:el.src,t:el.currentTime,lv:m.paused?0:m.v*(m.k||1)}; });
       try{ sessionStorage.setItem('pkAmb',JSON.stringify({s:l[0].s,t:l[0].t,l:l,v:amb.paused?0:amb.volume,at:Date.now()})); }catch(e){}
+      clearInterval(fadeT); fadeT=null; amb.pause(); if(ctx&&ctx.suspend) ctx.suspend().catch(function(){});
     });
+    /* back on this page, or back from another app: carry on; if the browser wants a tap first, the next tap does it */
+    window.addEventListener('pageshow',function(e){
+      if(!e.persisted) return;
+      try{ var s=localStorage.getItem('pkSnd'); if(s) on=s==='1'; }catch(x){}
+      if(v) v.muted=!on;
+      label(); wake();
+    });
+    document.addEventListener('visibilitychange',function(){ if(!document.hidden) wake(); });
+    ['click','touchend'].forEach(function(n){ document.addEventListener(n,function(e){
+      if(!(e.target&&e.target.closest&&e.target.closest('.pk-snd,.pk-character'))) wake();
+    },true); });
     /* talking characters: the soundscape steps back while they speak */
-    document.addEventListener('pk:voice-start',function(){ if(on&&amb&&!amb.paused&&!atEnd) fadeAmb(VOL*0.25,800); });
-    document.addEventListener('pk:voice-end',function(){ if(on&&amb&&!amb.paused&&!atEnd) fadeAmb(VOL,2500); });
+    document.addEventListener('pk:voice-start',function(){ speaking=true; if(!on||!amb||atEnd) return; pkCtx(true); if(!live()){ amb.volume=0; handed=true; } fadeAmb(lvl(),800); });
+    document.addEventListener('pk:voice-end',function(){ speaking=false; if(on&&amb&&!atEnd) fadeAmb(VOL,2500); });
     b.addEventListener('click',function(){
-      if(waiting&&on&&amb&&amb.paused){ waiting=false; }
+      if(on&&amb&&!atEnd&&!live()){ waiting=false; }
       else on=!on;
       try{sessionStorage.setItem('pkSound',on?'1':'0');localStorage.setItem('pkSnd',on?'1':'0');}catch(e){}
       if(on){
@@ -1563,7 +1573,7 @@ roots.forEach(function(root){
           atEnd=e.isIntersecting;
           if(!amb||!on) return;
           if(atEnd) fadeAmb(0,2500);
-          else fadeAmb(VOL,2500);
+          else fadeAmb(lvl(),2500);
         });
       },{threshold:0.2}).observe(nav);
     }
@@ -1635,6 +1645,7 @@ roots.forEach(function(root){
       vLevel(); a.currentTime=0; var p=a.play(); if(p&&p.catch)p.catch(stop); playV();
     });
     a.addEventListener('ended',stop);
+    window.addEventListener('pagehide',function(){ stop(); var c=window.pkVoiceCtx; if(c&&c.suspend) c.suspend().catch(function(){}); });
   });
 })();</script><script>(function(){
   document.querySelectorAll('.pk-bts-cards > div').forEach(function(col){
@@ -2048,9 +2059,7 @@ body:has(#pustkowo-home) #pk-bottom{margin-top:-2.5rem!important}
 #pk-top{font-size:.7rem!important}
 #pk-top .pk-left a{margin-left:.3rem!important}
 #pk-top .pk-left a.pk-btn{padding:.4em .5em!important}
-}
-.pk-pp-more{margin:2.5em 0 0;font-size:.95em;color:#30383a}
-.pk-pp-more a{color:#193f46;font-weight:600}</style><script>(function () {
+}</style><script>(function () {
   var left = document.querySelector('#pk-top .pk-left');
   if (left) {
     left.innerHTML = '<a href="mapa.html" class="pk-map">Mapa Pustkowa</a> <a href="badz-na-biezaco.html" class="pk-upd"><span class="pk-upd-l">Bądź na bieżąco</span><span class="pk-upd-s">Bądź na bieżąco</span></a> <a href="pod-powierzchnia.html" class="pk-btn">Pod powierzchnią</a>';
@@ -2064,13 +2073,6 @@ body:has(#pustkowo-home) #pk-bottom{margin-top:-2.5rem!important}
       var home = menu.querySelector(':scope > li');
       if (home) home.insertAdjacentElement('afterend', li); else menu.appendChild(li);
     }
-    var active = document.querySelector('#menu li.active > a');
-    var entry = document.querySelector('article.post .post__entry');
-    if (!active || !entry || !/^\d/.test(active.textContent.trim()) || entry.querySelector('.pk-pp-more')) return;
-    var p = document.createElement('p');
-    window.pkMore(p,'pod-powierzchnia.html','Więcej śladów','Pod powierzchnią','stare pocztówki i nieopowiedziane historie');
-    var nav = entry.querySelector('nav.pk-pagenav');
-    if (nav) entry.insertBefore(p, nav); else entry.appendChild(p);
   }
   if (document.readyState === 'complete') more(); else window.addEventListener('load', more);
 })();</script><script>/* 3. MAPA: PEŁNY EKRAN */
@@ -2116,25 +2118,26 @@ document.addEventListener('DOMContentLoaded',function(){
  var N={
   'mapa':['1-pustkowo-dawniej-historia-wielu-poczatkow.html','1. Historia','Co zostało z przeszłości i gdzie tego szukać.','https://pustkowo.org/media/posts/5/responsive/Pustkowo_1_Lubinus_detail_1-xs.webp'],
   'pod-powierzchnia':['mapa.html','Mapa Pustkowa','Miejsca z przewodnika w terenie: co wciąż stoi, a po czym został tylko ślad.','https://pustkowo.org/media/posts/19/responsive/Pustkowo_1-1_map_1889-xs.webp'],
-  'what-the-postcards-left-out':['12-kiedy-pustkowo-stalo-sie-letniskiem.html','1.2 Kiedy Pustkowo stało się letniskiem','Wille, pawilon plażowy i pierwsi letnicy.','https://pustkowo.org/media/posts/20/responsive/Pustchow_Villen_1909_handwriting_retained_web-2-xs.webp'],
-  'kiedy-pustkowo-mialo-jezioro':['34-laki-slad-epoki-lodowcowej.html','3.4 Łąki','Płaski teren na południe od wsi, gdzie kiedyś było jezioro.','https://pustkowo.org/media/posts/15/responsive/03_meadows-xs.webp'],
+  'what-the-postcards-left-out':['kiedy-pustkowo-mialo-jezioro.html','Kiedy Pustkowo miało jezioro','Król kazał osuszyć jezioro. Wrota wciąż zatrzymują morze.','https://pustkowo.org/media/posts/15/responsive/03_meadows-xs.webp','Polecane'],
+  'kiedy-pustkowo-mialo-jezioro':['what-the-postcards-left-out.html','Co pominęły pocztówki','Trzy przedwojenne pocztówki jednej ulicy, czytane na skrajach kadru.','https://pustkowo.org/media/posts/32/responsive/pustchow-hauptstrasse-from-east-1938-xs.webp','Polecane'],
   'wasze-zdjecia':['pod-powierzchnia.html','Pod powierzchnią','Stare pocztówki i nieopowiedziane historie Pustkowa.','https://pustkowo.org/media/posts/20/responsive/Pustchow_Villen_1909_handwriting_retained_web-2-xs.webp'],
-  'o-projekcie':['pod-powierzchnia.html','Pod powierzchnią','Stare pocztówki i nieopowiedziane historie Pustkowa.','https://pustkowo.org/media/posts/20/responsive/Pustchow_Villen_1909_handwriting_retained_web-2-xs.webp'],
-  'zrodla-i-materialy':['pod-powierzchnia.html','Pod powierzchnią','Stare pocztówki i nieopowiedziane historie Pustkowa.','https://pustkowo.org/media/posts/20/responsive/Pustchow_Villen_1909_handwriting_retained_web-2-xs.webp']
+  'o-projekcie':['pod-powierzchnia.html','Pod powierzchnią','Stare pocztówki i nieopowiedziane historie Pustkowa.','https://pustkowo.org/media/posts/20/responsive/Pustchow_Villen_1909_handwriting_retained_web-2-xs.webp']
  };
  var d=N[p],e=document.querySelector('article.post .post__entry')||document.querySelector('article.post');
  if(!d||!e||document.querySelector('.pk-readnext'))return;
 
  var a=document.createElement('a');a.className='pk-readnext';a.href=d[0];
- a.innerHTML='<img src="'+d[3]+'" alt="" decoding="async"><span><span class="pk-readnext-k">Czytaj dalej</span><span class="pk-readnext-t">'+d[1]+'</span><span class="pk-readnext-d">'+d[2]+'</span></span>';
+ a.innerHTML='<img src="'+d[3]+'" alt="" decoding="async"><span><span class="pk-readnext-k">'+(d[4]||'Czytaj dalej')+'</span><span class="pk-readnext-t">'+d[1]+'</span><span class="pk-readnext-d">'+d[2]+'</span></span>';
  var x=p==='o-projekcie'&&document.querySelector('a.pk-info-btn[href*="jak-czytac"]');
  if(x){x.parentNode.insertBefore(a,x);x.style.display='none';}else e.appendChild(a);
 });</script><script>/* 11. DALEJ: DUŻA KARTA ZE ZDJĘCIEM ZAMIAST ZWYKŁEGO LINKU „NASTĘPNA” */
 (function(){function go(){
- var n=document.querySelector('.pk-pagenav .pk-next');
+ var g=document.querySelector('.pk-pagenav'),n=g&&g.querySelector('.pk-next');
+ if(g&&!n&&/zrodla-i-materialy|sources-and-materials/.test(location.pathname)){n=document.createElement('a');n.className='pk-next';n.setAttribute('href','pod-powierzchnia.html');g.appendChild(n);}
  if(!n||document.querySelector('.pk-readnext'))return;
  var M='https://pustkowo.org/media/';
  var P={
+  'pod-powierzchnia':['Pod powierzchnią','posts/20/responsive/Pustchow_Villen_1909_handwriting_retained_web-2-xs.webp'],
   '1-pustkowo-dawniej-historia-wielu-poczatkow':['1. Pustkowo dawniej: historia wielu początków','posts/5/responsive/Pustkowo_1_Lubinus_detail_1-xs.webp'],
   '11-dawna-wies-i-jej-mieszkancy':['1.1 Dawna wieś i jej mieszkańcy','files/pustkowo-1-1-stodola.jpg'],
   '12-kiedy-pustkowo-stalo-sie-letniskiem':['1.2 Kiedy Pustkowo stało się letniskiem','posts/20/responsive/Pustchow_Villen_1909_handwriting_retained_web-2-xs.webp'],
@@ -2296,7 +2299,6 @@ html.pk-mapfs-open #pk-wayback{display:none}
     if(its.length===1) box.innerHTML=one(page+'#'+its[0].id,mapCut(its),k,its[0].title);
     else box.innerHTML='<span class="pk-lk pk-lk-m"><a href="'+page+'" class="pk-lk-a" tabindex="-1" aria-hidden="true">'+mapCut(its)+'</a><span><span class="pk-lk-k">'+k+'</span>'+its.map(function(p){return '<a class="pk-lk-h" href="'+page+'#'+p.id+'">'+p.title+'</a>';}).join('')+'</span></span>';
   };
-  window.pkMore=function(p,h,k,t,d){ p.className='pk-pp-more pk-lkbox'; p.innerHTML=one(h,pic(h),k,t,d); };
 
   function links(){return [].slice.call(D.querySelectorAll('#main article.post a[href]'));}
   function label(){
