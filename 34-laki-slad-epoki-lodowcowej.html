@@ -914,7 +914,26 @@ html.pk-lock,html.pk-lock body{overflow:hidden}</style><script>(function(){
   var isPL = (document.documentElement.lang || '').toLowerCase().indexOf('pl') === 0;
   var links = document.querySelectorAll('#pk-top .pk-right a');
   if (links.length === 2) links[isPL ? 1 : 0].classList.add('pk-lang-current');
-})();</script><script>document.addEventListener('DOMContentLoaded',function(){
+})();</script><style>/* village map: photo on the card, street names on the small map */
+.pk-mot .pk-mot-photo{display:none;background:#e3decf center/cover no-repeat;border:0;border-radius:8px}
+.pk-mot .pk-mot-card.has-photo .pk-mot-photo{display:block}
+.pk-mot .pk-mot-streets{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.pk-mot .pk-mot-streets text{font:600 34px "Libre Franklin",Arial,sans-serif;fill:#193F46;stroke:#F7F4EC;stroke-width:9px;stroke-linejoin:round;paint-order:stroke;text-anchor:middle;dominant-baseline:central}
+.pk-mot .pk-mot-map:not(.pk-fs) .pk-mot-canvas{cursor:zoom-in}
+.pk-mot .pk-mot-more{display:none}
+.pk-mot .pk-mot-credit{left:auto;right:10px}
+.pk-mot .pk-mot-map.pk-fs .pk-mot-streets{display:none}
+@media (min-width:641px){
+ .pk-mot .pk-mot-map:not(.pk-fs) .pk-mot-photo{height:150px;margin:-16px -18px 14px;border-radius:13px 13px 0 0}
+ html body .pk-mot .pk-mot-map:not(.pk-fs):has(.pk-mot-card.on)>.pk-fs-btn{display:none!important}
+}
+@media (max-width:640px){
+ .pk-mot .pk-mot-streets text{font-size:48px;stroke-width:13px}
+}
+@media (max-width:640px){.pk-mot .pk-mot-card.has-photo{display:none;position:relative;right:0;top:0;min-height:128px;padding-left:142px}.pk-mot .pk-mot-card.has-photo.on{display:block}
+ .pk-mot .pk-mot-card.has-photo .pk-mot-photo{position:absolute;left:12px;top:12px;bottom:12px;width:114px}}
+@media (min-width:641px){.pk-mot .pk-mot-map.pk-fs .pk-mot-card.has-photo{min-height:140px;padding-left:192px}
+ .pk-mot .pk-mot-map.pk-fs .pk-mot-card.has-photo .pk-mot-photo{position:absolute;left:12px;top:12px;bottom:12px;width:164px}}</style><script>document.addEventListener('DOMContentLoaded',function(){
 var lang=(document.documentElement.lang||'en').slice(0,2)==='pl'?'pl':'en';
 /* ---- TEXT ---- */
 var T={
@@ -971,6 +990,21 @@ var Z=[
  ['youngforest','3.3',{en:'The younger forest',pl:'Młodszy las'}],
  ['meadows','3.4',{en:'The meadows',pl:'Łąki'}]
 ];
+/* ---- PHOTOS on the card: file under pustkowo.org/media/, which part to show (x y), optional zoom. No line = no photo ---- */
+var PH={
+ 1:['posts/25/responsive/Pustkowo_1-7_baltycka_original_less_tight-sm.webp','50% 45%'],
+ 4:['posts/25/responsive/Pustkowo_1-7_pond_1930s-sm.webp','38% 41%','300%'],
+ 5:['posts/4/responsive/Pustkowo_Sloneczna_bez_czerwonych_bokow-sm.webp','55% 55%'],
+ 6:['files/pustkowo-1-6-osrodek.jpg','60% 70%'],
+ 8:['posts/25/responsive/Pustkowo_1-7_pond_2026-sm.webp','85% 40%'],
+ 9:['files/pustkowo-mapa-wiaz.jpg','50% 50%'],
+ 10:['files/pustkowo-4-2-dab-szypulkowy-4x5.jpg','35% 42%'],
+ 11:['files/pustkowo-1-6-zaremo.jpg','60% 60%'],
+ dunes:['files/pustkowo-3-2-plaza.jpg','40% 50%'],
+ oldforest:['posts/14/responsive/20250906_140048_Original-xs.webp','50% 45%'],
+ youngforest:['posts/14/responsive/20260801_154226_Original-xs.webp','50% 75%'],
+ meadows:['files/pustkowo-3-4-laki-latem.jpg','50% 60%']
+};
 var C={h:'#193F46',n:'#B8C66A'};
 var tx=function(o){return o[lang]||o.en};
 
@@ -983,7 +1017,7 @@ var olw=root.querySelector('.pk-mot-listwrap');if(olw&&!olw.querySelector('.pk-m
 if(!root.querySelector('.pk-mot-listwrap')){var w=document.createElement('div');w.className='pk-mot-listwrap';w.innerHTML='<button type="button" class="pk-mot-more" aria-expanded="false"></button><ol hidden></ol>';root.appendChild(w)}
 /* Publii removes empty tags: always rebuild the card */
 var cd=root.querySelector('.pk-mot-card');
-if(cd)cd.innerHTML='<div class="pk-mot-card-top"><span class="pk-mot-badge"></span><span class="pk-mot-grp"></span><button type="button" class="pk-mot-x">×</button></div><p class="pk-mot-title"></p><a class="pk-mot-read" href="#"></a>';
+if(cd)cd.innerHTML='<a class="pk-mot-photo" href="#" tabindex="-1" aria-hidden="true"></a><div class="pk-mot-card-top"><span class="pk-mot-badge"></span><span class="pk-mot-grp"></span><button type="button" class="pk-mot-x">×</button></div><p class="pk-mot-title"></p><a class="pk-mot-read" href="#"></a>';
 var q=function(s){return root.querySelector(s)};
 var st={f:'all',sel:null,list:false};
 
@@ -997,7 +1031,7 @@ q('.pk-mot-legend').innerHTML=
  '<span><i style="width:22px;border-top:2px dashed #8A7A5A"></i>'+t.lgPath+'</span>'+
  '<span><i style="width:22px;border-top:2px solid #6E9BB0"></i>'+t.lgCh+'</span>';
 
-var fwrap=q('.pk-mot-filters');
+var fwrap=q('.pk-mot-filters');fwrap.textContent='';
 [['h',t.history,C.h],['n',t.nature,C.n],['all',t.both,null]].forEach(function(f){
  var b=document.createElement('button');b.type='button';b.className='pk-mot-f';b.dataset.f=f[0];
  b.innerHTML=(f[2]?'<i style="background:'+f[2]+'"></i>':'')+f[1];
@@ -1013,10 +1047,12 @@ function dotCss(p,el,mini){
 var map=q('.pk-mot-canvas'),dots={};
 P.forEach(function(p){
  var b=document.createElement('button');b.type='button';b.className='pk-mot-dot';b.textContent=p[0];
- b.style.left=p[2]+'%';b.style.top=p[3]+'%';b.setAttribute('aria-label',p[0]+'. '+tx(p[6]));
+ b.style.left=p[2]+'%';b.style.top='min('+p[3]+'%,calc(100% - 20px))';b.setAttribute('aria-label',p[0]+'. '+tx(p[6]));
  dotCss(p,b);b.onclick=function(){st.sel=(st.sel===p[0]?null:p[0]);draw()};
  map.appendChild(b);dots[p[0]]=b;
 });
+/* larger names of the three main streets, only on the small map: x, y, angle */
+map.insertAdjacentHTML('beforeend','<svg class="pk-mot-streets" viewBox="0 0 2000 1175" aria-hidden="true">'+[['Nadmorska',592,493,-32],['S\u0142oneczna',1090,412,-23],['Ba\u0142tycka',474,640,65]].map(function(s){return '<text transform="translate('+s[1]+' '+s[2]+') rotate('+s[3]+')">'+s[0]+'</text>'}).join('')+'</svg>');
 var on=function(g){return st.f==='all'||st.f===g};
 
 q('.pk-mot-x').onclick=function(){st.sel=null;draw()};
@@ -1035,7 +1071,9 @@ function draw(){
  if(it){
   var bd=q('.pk-mot-badge');bd.textContent=it.n;bd.style.background=C[it.g];bd.style.color=it.g==='h'?'#F2EEE4':'#193F46';
   q('.pk-mot-grp').textContent=it.grp;q('.pk-mot-title').textContent=it.title;
-  var a=q('.pk-mot-read');a.href=chFile(it.ch)+'#m-'+(typeof st.sel==='string'?st.sel:'p'+st.sel);window.pkMapState&&window.pkMapState(st);a.textContent=t.read+' '+chLabel(it.ch)+' →';
+  var a=q('.pk-mot-read');a.href=chFile(it.ch)+'#m-'+(typeof st.sel==='string'?st.sel:'p'+st.sel);window.pkMapState&&window.pkMapState(st);a.textContent=(it.ch==='intro'?'':t.read+' ')+chLabel(it.ch)+' →';
+  var ph=q('.pk-mot-photo'),pp=PH[st.sel];card.classList.toggle('has-photo',!!pp);ph.href=a.href;
+  ph.style.backgroundImage=pp?'url("https://pustkowo.org/media/'+pp[0]+'")':'';ph.style.backgroundPosition=pp?pp[1]:'';ph.style.backgroundSize=pp&&pp[2]||'';
  }
  /* list */
  var lw=q('.pk-mot-listwrap'),ol=q('.pk-mot ol'),mb=q('.pk-mot-more');
@@ -2089,12 +2127,13 @@ document.addEventListener('DOMContentLoaded',function(){
   if(W>vw){x=Math.min(0,Math.max(vw-W,x));}else{x=(vw-W)/2;}
   cv.style.width=W+'px';cv.style.height=H+'px';cv.style.left=x+'px';cv.style.top=Math.max(0,(vh-H)/2)+'px';
  }
- function open(){
+ function open(f){
   if(on)return;on=true;
   var im=cv.querySelector('img');ratio=(im&&im.naturalWidth)?im.naturalWidth/im.naturalHeight:cv.offsetWidth/cv.offsetHeight;
   c=document.createElement('button');c.type='button';c.className='pk-fs-close';c.innerHTML='&#10005;';c.setAttribute('aria-label',T.close);c.addEventListener('click',close);document.body.appendChild(c);
   m.classList.add('pk-fs');document.documentElement.classList.add('pk-mapfs-open');
-  x=(innerWidth-innerHeight*ratio)/2;size();
+  if(typeof f!=='number'){var d=cv.querySelector('.pk-mot-dot.sel');f=d?parseFloat(d.style.left)/100:.35;}
+  x=innerWidth/2-f*innerHeight*ratio;size();
   dispatchEvent(new Event('resize'));c.focus();
  }
  function close(){
@@ -2104,6 +2143,8 @@ document.addEventListener('DOMContentLoaded',function(){
   c.remove();dispatchEvent(new Event('resize'));b.focus();
  }
  b.addEventListener('click',open);
+ /* small map: a tap away from the points opens the big one, at the same place */
+ cv.addEventListener('click',function(e){if(on||e.target.closest('button,a'))return;var r=cv.getBoundingClientRect();open((e.clientX-r.left)/r.width);});
  addEventListener('resize',function(){if(on)size();});
  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
  /* przesuwanie mapy palcem na boki */
@@ -2473,8 +2514,8 @@ html.pk-mapfs-open #pk-wayback{display:none}
       });
       return id;
     }
-    map.addEventListener('click',function(e){ if(e.target.closest('button,a')) return; var id=at(e); if(id) pick(id); });
-    map.addEventListener('mousemove',function(e){ map.style.cursor=!e.target.closest('button,a')&&at(e)?'pointer':''; });
+    map.addEventListener('click',function(e){ if(e.target.closest('button,a')||!map.closest('.pk-fs')) return; var id=at(e); if(id) pick(id); });
+    map.addEventListener('mousemove',function(e){ map.style.cursor=map.closest('.pk-fs')&&!e.target.closest('button,a')&&at(e)?'pointer':''; });
   };
   /* from the map to the exact paragraph (or photo) about the place */
   function place(){
